@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mercado Ahorra-Ya | Ciudad Bolívar</title>
+  <style>
+    :root {
+      --naranja: #FF5722;
+      --naranja-oscuro: #E64A19;
+      --azul: #0F172A;
+      --verde: #00A650;
+      --fondo: #EBEBEB;
+      --blanco: #FFFFFF;
+      --gris-texto: #666666;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--fondo); color: var(--azul); padding-bottom: 75px; }
+
+    header {
+      background-color: var(--naranja);
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .top-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .logo-box { display: flex; align-items: center; cursor: pointer; flex-shrink: 0; }
+    .logo-texto {
+      font-size: 17px; font-weight: 900; color: var(--blanco); line-height: 1.05;
+      letter-spacing: -0.5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+    .logo-texto span { color: var(--azul); background: var(--blanco); padding: 1px 5px; border-radius: 4px; font-size: 14px; display: inline-block; margin-top: 2px; }
+    .logo-img { max-height: 38px; max-width: 120px; object-fit: contain; display: none; }
+
+    .search-box {
+      flex: 1; display: flex; background: var(--blanco); border-radius: 20px;
+      padding: 6px 12px; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .search-box input { border: none; outline: none; width: 100%; font-size: 14px; color: var(--azul); }
+
+    .sub-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--blanco); }
+    .sub-bar select {
+      background: rgba(0,0,0,0.15); color: var(--blanco); border: none;
+      padding: 3px 8px; border-radius: 12px; font-weight: 600; outline: none;
+    }
+    .sub-bar select option { color: var(--azul); }
+    .tasa-badge { background: var(--azul); padding: 3px 8px; border-radius: 12px; font-weight: bold; }
+
+    .apk-banner {
+      background: linear-gradient(90deg, var(--azul), #1E293B);
+      color: var(--blanco); padding: 8px 14px; display: none;
+      justify-content: space-between; align-items: center; font-size: 12px;
+    }
+    .btn-apk {
+      background: var(--verde); color: var(--blanco); text-decoration: none;
+      padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 12px;
+    }
+
+    .filtros-scroll {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px;
+      background: var(--blanco); border-bottom: 1px solid #DDD;
+    }
+    .filtros-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 12px; border-radius: 16px; background: #F1F5F9;
+      font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #CBD5E1;
+      user-select: none;
+    }
+    .chip.activo { background: var(--naranja); color: var(--blanco); border-color: var(--naranja); }
+
+    .contenedor { padding: 10px; max-width: 1100px; margin: auto; }
+    .grid-productos {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (min-width: 768px) { .grid-productos { grid-template-columns: repeat(4, 1fr); } }
+
+    .card {
+      background: var(--blanco); border-radius: 8px; overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: flex; flex-direction: column;
+      cursor: pointer; position: relative;
+    }
+    .badge-remate {
+      position: absolute; top: 8px; left: 8px; background: #DC2626; color: white;
+      font-size: 10px; font-weight: bold; padding: 3px 6px; border-radius: 4px;
+    }
+    .card img { width: 100%; height: 165px; object-fit: cover; background: #F8FAFC; }
+    .card-body { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .precio-usd { font-size: 18px; font-weight: 800; color: var(--azul); }
+    .precio-bs { font-size: 12px; color: var(--verde); font-weight: 700; margin-bottom: 4px; }
+    .titulo-prod { font-size: 13px; color: #333; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 6px; }
+    .tienda-info { font-size: 11px; color: var(--gris-texto); display: flex; justify-content: space-between; align-items: center; }
+
+    .termometro { display: flex; gap: 2px; margin-top: 6px; height: 5px; }
+    .t-bar { flex: 1; background: #E2E8F0; border-radius: 2px; }
+    .t-rojo.on { background: #EF4444; }
+    .t-naranja.on { background: #F97316; }
+    .t-amarillo.on { background: #EAB308; }
+    .t-verde1.on { background: #84CC16; }
+    .t-verde2.on { background: #00A650; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--blanco);
+      display: flex; justify-content: space-around; padding: 8px 0;
+      border-top: 1px solid #DDD; z-index: 1000;
+    }
+    .nav-item { text-align: center; font-size: 11px; color: var(--gris-texto); cursor: pointer; flex: 1; font-weight: 600; user-select: none; }
+    .nav-item.activo { color: var(--naranja); }
+    .nav-item span { display: block; font-size: 18px; margin-bottom: 2px; }
+
+    .vista { display: none; }
+    .vista.activa { display: block; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      z-index: 2000; overflow-y: auto; padding: 15px;
+    }
+    .modal-content {
+      background: var(--blanco); border-radius: 12px; max-width: 500px;
+      margin: 20px auto; padding: 16px; position: relative;
+    }
+    .close-btn {
+      position: absolute; top: 12px; right: 14px; font-size: 22px;
+      font-weight: bold; cursor: pointer; color: #666;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px;
+    }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; display: block;
+    }
+    .btn-naranja { background: var(--naranja); color: white; }
+    .btn-azul { background: var(--azul); color: white; }
+    .btn-verde { background: var(--verde); color: white; }
+    .btn-rojo { background: #DC2626; color: white; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; display: inline-block; }
+
+    .panel-box { background: var(--blanco); padding: 15px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .pregunta-item { background: #F8FAFC; padding: 8px; border-radius: 6px; margin-top: 6px; font-size: 13px; border-left: 3px solid var(--naranja); }
+    .loader { text-align: center; padding: 30px; font-weight: bold; color: var(--naranja); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <div class="logo-box" onclick="cambiarVista('inicio')">
+        <img id="imgLogo" class="logo-img" alt="Logo">
+        <div id="textoLogo" class="logo-texto">Mercado<br><span>Ahorra-Ya</span></div>
+      </div>
+      <div class="search-box">
+        <input type="text" id="inputBuscar" placeholder="Buscar más barato hoy..." onkeyup="filtrarProductos()">
+      </div>
+      <div onclick="abrirNotificaciones()" style="position:relative; cursor:pointer; font-size:20px; color:white; padding:2px 4px;">
+        🔔
+        <span id="badgeNotif" style="display:none; position:absolute; top:-2px; right:-2px; background:#0F172A; color:white; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:10px;">0</span>
+      </div>
+    </div>
+    <div class="sub-bar">
+      <div>
+        📍 <select id="filtroSector" onchange="filtrarProductos()">
+          <option value="TODOS">Toda Ciudad Bolívar</option>
+          <option value="La Sabanita">La Sabanita</option>
+          <option value="Vista Hermosa">Vista Hermosa</option>
+          <option value="Agua Salada">Agua Salada</option>
+          <option value="Catedral">Catedral / Centro</option>
+          <option value="José Antonio Páez">José Antonio Páez</option>
+          <option value="Marhuanta">Marhuanta</option>
+        </select>
+      </div>
+      <div class="tasa-badge">Tasa: Bs. <span id="tasaDisplay">50.00</span></div>
+    </div>
+  </header>
+
+  <div id="apkBanner" class="apk-banner">
+    <span>📲 Instala la App oficial en tu Android</span>
+    <a id="linkDescargaApk" href="#" target="_blank" class="btn-apk">Descargar APK</a>
+  </div>
+
+  <div id="vista-inicio" class="vista activa">
+    <div class="filtros-scroll">
+      <div class="chip activo" onclick="seleccionarCategoria('TODAS', this)">Todo</div>
+      <div class="chip" onclick="seleccionarCategoria('BARATO', this)">🔥 Más Barato</div>
+      <div class="chip" onclick="seleccionarCategoria('REMATE', this)">⏳ Remates 24h</div>
+      <div class="chip" onclick="seleccionarCategoria('Alimentos', this)">🛒 Bodega y Comida</div>
+      <div class="chip" onclick="seleccionarCategoria('Repuestos', this)">🔧 Repuestos</div>
+      <div class="chip" onclick="seleccionarCategoria('Servicios', this)">🛠️ Oficios y Técnicos</div>
+      <div class="chip" onclick="seleccionarCategoria('Hogar', this)">🏠 Hogar y Varios</div>
+    </div>
+
+    <div class="contenedor">
+      <div id="loader" class="loader">Cargando ofertas de Ciudad Bolívar...</div>
+      <div id="gridProductos" class="grid-productos"></div>
+    </div>
+  </div>
+
+  <div id="vista-compras" class="vista contenedor">
+    <div class="panel-box">
+      <h3>⭐ Calificar Compra Realizada</h3>
+      <p style="font-size:12px; color:#666; margin:6px 0 12px;">Ingresa el código que se generó al comprar (ej. VENTA-12345). Solo podrás calificar cuando el vendedor confirme la entrega.</p>
+      <div class="form-group">
+        <label>Código de Venta</label>
+        <input type="text" id="codVentaCalificar" placeholder="VENTA-00000">
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-verde" onclick="enviarCalificacion('POSITIVO')">👍 Cumplió (Verde)</button>
+        <button class="btn btn-rojo" onclick="enviarCalificacion('NEGATIVO')">👎 Incumplió (Rojo)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vista-perfil" class="vista contenedor">
+    <div id="authBox" class="panel-box">
+      <h3>🏪 Acceso Tiendas y Administración</h3>
+      <p style="font-size:12px; color:#666; margin-bottom:12px;">Inicia sesión para publicar productos o administrar la plataforma.</p>
+      <div class="form-group">
+        <label>WhatsApp (o usuario ADMIN)</label>
+        <input type="text" id="loginUser" placeholder="Ej: 04141234567">
+      </div>
+      <div class="form-group">
+        <label>PIN Secreto (4 a 6 números)</label>
+        <input type="password" id="loginPin" placeholder="****">
+      </div>
+      <button class="btn btn-naranja" onclick="iniciarSesion()">Entrar</button>
+      <hr style="margin:15px 0; border:0; border-top:1px solid #EEE;">
+      <button class="btn btn-azul" onclick="mostrarRegistro()">Crear Cuenta de Vendedor Gratis</button>
+    </div>
+
+    <div id="registroBox" class="panel-box" style="display:none;">
+      <h3>📝 Registrar Bodega o Negocio</h3>
+      <div class="form-group">
+        <label>Nombre de la Tienda o Vendedor</label>
+        <input type="text" id="regNombre" placeholder="Ej: Bodega La Bendición">
+      </div>
+      <div class="form-group">
+        <label>Sector en Ciudad Bolívar</label>
+        <select id="regSector">
+          <option value="La Sabanita">La Sabanita</option>
+          <option value="Vista Hermosa">Vista Hermosa</option>
+          <option value="Agua Salada">Agua Salada</option>
+          <option value="Catedral">Catedral / Centro</option>
+          <option value="José Antonio Páez">José Antonio Páez</option>
+          <option value="Marhuanta">Marhuanta</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Número de WhatsApp (sin espacios)</label>
+        <input type="tel" id="regWhatsapp" placeholder="Ej: 04141234567">
+      </div>
+      <div class="form-group">
+        <label>Crea un PIN secreto</label>
+        <input type="password" id="regPin" placeholder="Ej: 1234">
+      </div>
+      <button class="btn btn-verde" onclick="registrarVendedor()">Completar Registro</button>
+      <button class="btn" style="margin-top:8px; background:#EEE;" onclick="cancelarRegistro()">Volver</button>
+    </div>
+
+    <div id="panelVendedor" style="display:none;">
+      <div class="panel-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 id="nombreTiendaPanel">Mi Tienda</h3>
+          <button class="btn btn-sm btn-rojo" onclick="cerrarSesion()">Salir</button>
+        </div>
+        <p style="font-size:12px; color:#666; margin-top:4px;">Publica tus productos con foto real.</p>
+        <hr style="margin:10px 0;">
+        <div class="form-group">
+          <label>Título del Producto o Servicio</label>
+          <input type="text" id="prodTitulo" placeholder="Ej: Cartón de Huevos 30 unidades">
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <select id="prodCategoria">
+            <option value="Alimentos">Bodega y Comida</option>
+            <option value="Repuestos">Repuestos</option>
+            <option value="Servicios">Oficios y Técnicos</option>
+            <option value="Hogar">Hogar y Varios</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Precio en Dólares ($)</label>
+          <input type="number" step="0.01" id="prodPrecio" placeholder="Ej: 4.50">
+        </div>
+        <div class="form-group">
+          <label>¿Es un Remate Relámpago 24h?</label>
+          <select id="prodRemate">
+            <option value="NO">No, precio normal</option>
+            <option value="SI">Sí, Remate urgente 24h</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Foto del Producto</label>
+          <input type="file" id="prodFoto" accept="image/*">
+        </div>
+        <button id="btnPublicar" class="btn btn-naranja" onclick="publicarProducto()">Publicar Ahora</button>
+      </div>
+
+      <div class="panel-box">
+        <h4>💬 Preguntas de Clientes por Responder</h4>
+        <div id="listaPreguntasVendedor" style="margin-top:8px; font-size:13px;"></div>
+      </div>
+
+      <div class="panel-box">
+        <h4>✅ Confirmar Venta Entregada</h4>
+        <p style="font-size:12px; color:#666; margin-bottom:8px;">Cuando entregues un pedido y recibas el pago, ingresa el código que te envió el cliente para habilitar su calificación:</p>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="codConfirmarVendedor" placeholder="VENTA-12345" style="flex:1; padding:8px; border:1px solid #CCC; border-radius:6px;">
+          <button class="btn btn-sm btn-verde" onclick="confirmarEntregaVendedor()">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="panelMatriz" style="display:none;">
+      <div class="panel-box" style="border-top: 4px solid var(--naranja);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>👑 PÁGINA MATRIZ (Control Total)</h3>
+          <button class="btn btn-sm btn-rojo" onclick="cerrarSesion()">Salir</button>
+        </div>
+
+        <div class="form-group" style="margin-top:12px;">
+          <label>💵 Tasa del Dólar del Día (Bs.)</label>
+          <input type="number" step="0.01" id="adminTasa">
+        </div>
+        <div class="form-group">
+          <label>🛡️ Moderación de Publicaciones Nuevas</label>
+          <select id="adminModo">
+            <option value="AUTOMATICO">Publicación Inmediata (Automático)</option>
+            <option value="MANUAL">Aprobar manualmente antes de salir</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>📲 Enlace de Descarga Directa APK (Google Drive)</label>
+          <input type="text" id="adminLinkApk" placeholder="https://...">
+        </div>
+        <div class="form-group">
+          <label>🖼️ Subir / Cambiar Logo Oficial (Reemplaza el texto)</label>
+          <input type="file" id="adminLogoFile" accept="image/*">
+        </div>
+        <button class="btn btn-azul" onclick="guardarConfigAdmin()">Guardar Configuración Global</button>
+      </div>
+
+      <div class="panel-box">
+        <h4>📦 Moderación de Productos</h4>
+        <div id="listaAdminProductos" style="margin-top:10px; font-size:13px;"></div>
+      </div>
+
+      <div class="panel-box">
+        <h4>🏪 Control de Vendedores y Suscripciones</h4>
+        <div id="listaAdminVendedores" style="margin-top:10px; font-size:13px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalProducto" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="cerrarModal()">&times;</span>
+      <img id="detFoto" src="" alt="Producto" style="width:100%; max-height:260px; object-fit:cover; border-radius:8px; margin-bottom:10px; background:#F8FAFC;">
+      <h3 id="detTitulo" style="margin-bottom:4px;"></h3>
+      <div id="detPrecioUsd" class="precio-usd"></div>
+      <div id="detPrecioBs" class="precio-bs" style="margin-bottom:10px;"></div>
+      <div style="background:#F8FAFC; padding:10px; border-radius:8px; margin-bottom:12px; font-size:13px;">
+        <div>🏪 <strong>Tienda:</strong> <span id="detTienda"></span> (<span id="detSector"></span>)</div>
+        <div style="margin-top:4px;">📊 <strong>Reputación del Vendedor:</strong> <span id="detRepTexto"></span></div>
+        <div id="detTermometro" class="termometro"></div>
+      </div>
+
+      <button class="btn btn-verde" onclick="iniciarCompra()">🛒 Comprar y Contactar por WhatsApp</button>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-sm btn-azul" style="flex:1;" onclick="compartirWhatsApp()">📤 Compartir Oferta</button>
+        <button class="btn btn-sm" style="flex:1; background:#FEE2E2; color:#DC2626;" onclick="reportarProducto()">🚩 Reportar Falla/Abuso</button>
+      </div>
+
+      <hr style="margin:15px 0;">
+      <h4>💬 Preguntas al Vendedor</h4>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <input type="text" id="inputPregunta" placeholder="Escribe tu duda..." style="flex:1; padding:8px; border:1px solid #CCC; border-radius:6px;">
+        <button class="btn btn-sm btn-naranja" onclick="enviarPregunta()">Preguntar</button>
+      </div>
+      <div id="listaPreguntas" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div id="modalNotif" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="document.getElementById('modalNotif').style.display='none'">&times;</span>
+      <h3>🔔 Avisos y Respuestas Recientes</h3>
+      <div id="listaNotif" style="margin-top:10px; font-size:13px;"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item activo" onclick="cambiarVista('inicio', this)"><span>🏠</span>Inicio</div>
+    <div class="nav-item" onclick="cambiarVista('compras', this)"><span>⭐</span>Calificar</div>
+    <div class="nav-item" onclick="cambiarVista('perfil', this)"><span>🏪</span>Vender / Matriz</div>
+  </nav>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxWDQVxu5S9vFgNBgADkKfQTcvsIHM1cCds8iQRd_Eo3wnYuN9Rl7orTo6ZqlNGnVrhiA/exec";
+
+    let appData = { config: {}, productos: [], preguntas: [] };
+    let categoriaActual = "TODAS";
+    let productoSeleccionado = null;
+    let sesionActual = JSON.parse(localStorage.getItem("ahorraya_sesion")) || null;
+
+    async function enviarPost(datosObj) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(datosObj)
+      });
+      return await res.json();
+    }
+
+    function cambiarVista(vista, el) {
+      document.querySelectorAll(".vista").forEach(v => v.classList.remove("activa"));
+      const destino = document.getElementById("vista-" + vista);
+      if (destino) destino.classList.add("activa");
+      if (el) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("activo"));
+        el.classList.add("activo");
+      }
+    }
+
+    window.onload = () => {
+      cargarDatos();
+      verificarSesion();
+    };
+
+    async function cargarDatos() {
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.status === "ok") {
+          appData = data;
+          document.getElementById("loader").style.display = "none";
+          document.getElementById("tasaDisplay").innerText = Number(data.config.TASA_DOLAR || 50).toFixed(2);
+          
+          if (data.config.LOGO_URL && String(data.config.LOGO_URL).trim() !== "") {
+            const img = document.getElementById("imgLogo");
+            img.src = String(data.config.LOGO_URL).trim();
+            img.style.display = "block";
+            document.getElementById("textoLogo").style.display = "none";
+          }
+
+          if (data.config.LINK_APK && String(data.config.LINK_APK).trim() !== "") {
+            document.getElementById("apkBanner").style.display = "flex";
+            document.getElementById("linkDescargaApk").href = String(data.config.LINK_APK).trim();
+          }
+
+          filtrarProductos();
+          actualizarCampanita();
+          if (sesionActual && sesionActual.rol === "VENDEDOR") {
+            cargarPreguntasVendedor();
+          }
+        }
+      } catch (e) {
+        document.getElementById("loader").innerText = "Error de conexión. Verifica tu URL de Apps Script.";
+      }
+    }
+
+    function actualizarCampanita() {
+      const respondidas = appData.preguntas.filter(q => q.respuesta && String(q.respuesta).trim() !== "");
+      const badge = document.getElementById("badgeNotif");
+      if (badge && respondidas.length > 0) {
+        badge.style.display = "inline-block";
+        badge.innerText = respondidas.length;
+      }
+    }
+
+    function abrirNotificaciones() {
+      const cont = document.getElementById("listaNotif");
+      const respondidas = appData.preguntas.filter(q => q.respuesta && String(q.respuesta).trim() !== "");
+      cont.innerHTML = respondidas.length === 0 ? "<p style='color:#666;'>No hay mensajes nuevos por ahora.</p>" : "";
+      respondidas.slice().reverse().forEach(q => {
+        cont.innerHTML += `
+          <div class="pregunta-item">
+            <small style="color:#666;">Pregunta: "${q.pregunta}"</small><br>
+            <strong style="color:#00A650;">🏪 Respuesta: ${q.respuesta}</strong>
+          </div>
+        `;
+      });
+      document.getElementById("modalNotif").style.display = "block";
+    }
+
+    function seleccionarCategoria(cat, el) {
+      categoriaActual = cat;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("activo"));
+      el.classList.add("activo");
+      filtrarProductos();
+    }
+
+    function filtrarProductos() {
+      const texto = document.getElementById("inputBuscar").value.toLowerCase();
+      const sector = document.getElementById("filtroSector").value;
+      const tasa = Number(appData.config.TASA_DOLAR || 50);
+
+      let lista = appData.productos.filter(p => {
+        const coincideTexto = String(p.titulo).toLowerCase().includes(texto) || String(p.tienda).toLowerCase().includes(texto);
+        const coincideSector = (sector === "TODOS" || p.sector === sector);
+        let coincideCat = true;
+        if (categoriaActual === "REMATE") coincideCat = (p.esRemate === "SI");
+        else if (categoriaActual !== "TODAS" && categoriaActual !== "BARATO") coincideCat = (p.categoria === categoriaActual);
+        return coincideTexto && coincideSector && coincideCat;
+      });
+
+      if (categoriaActual === "BARATO") {
+        lista.sort((a, b) => a.precioUSD - b.precioUSD);
+      }
+
+      const grid = document.getElementById("gridProductos");
+      grid.innerHTML = "";
+
+      if (lista.length === 0) {
+        grid.innerHTML = "<p style='grid-column:1/-1; text-align:center; padding:20px; color:#666;'>No se encontraron ofertas con ese filtro.</p>";
+        return;
+      }
+
+      lista.forEach(p => {
+        const bs = (Number(p.precioUSD) * tasa).toFixed(2);
+        const termHTML = generarTermometroHTML(p.vendedorInfo);
+        const remateTag = p.esRemate === "SI" ? `<div class="badge-remate">⏳ REMATE 24H</div>` : "";
+        const prodSeguro = JSON.stringify(p).replace(/'/g, "&#39;");
+
+        grid.innerHTML += `
+          <div class="card" onclick='abrirProducto(${prodSeguro})'>
+            ${remateTag}
+            <img src="${p.foto}" alt="${p.titulo}" loading="lazy">
+            <div class="card-body">
+              <div>
+                <div class="precio-usd">$${Number(p.precioUSD).toFixed(2)}</div>
+                <div class="precio-bs">Bs. ${bs}</div>
+                <div class="titulo-prod">${p.titulo}</div>
+              </div>
+              <div>
+                <div class="tienda-info">
+                  <span>${p.tienda}</span>
+                  <span>📍 ${p.sector}</span>
+                </div>
+                ${termHTML}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function generarTermometroHTML(vend) {
+      const total = (vend.positivas || 0) + (vend.negativas || 0);
+      if (total < 1) {
+        return `<div class="termometro"><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div></div>`;
+      }
+      const pct = (vend.positivas / total) * 100;
+      return `
+        <div class="termometro">
+          <div class="t-bar t-rojo ${pct < 40 ? 'on' : ''}"></div>
+          <div class="t-bar t-naranja ${pct >= 40 && pct < 60 ? 'on' : ''}"></div>
+          <div class="t-bar t-amarillo ${pct >= 60 && pct < 80 ? 'on' : ''}"></div>
+          <div class="t-bar t-verde1 ${pct >= 80 && pct < 95 ? 'on' : ''}"></div>
+          <div class="t-bar t-verde2 ${pct >= 95 ? 'on' : ''}"></div>
+        </div>
+      `;
+    }
+
+    function abrirProducto(p) {
+      productoSeleccionado = p;
+      const tasa = Number(appData.config.TASA_DOLAR || 50);
+      document.getElementById("detFoto").src = p.foto;
+      document.getElementById("detTitulo").innerText = p.titulo;
+      document.getElementById("detPrecioUsd").innerText = "$" + Number(p.precioUSD).toFixed(2);
+      document.getElementById("detPrecioBs").innerText = "Bs. " + (Number(p.precioUSD) * tasa).toFixed(2);
+      document.getElementById("detTienda").innerText = p.tienda;
+      document.getElementById("detSector").innerText = p.sector;
+
+      const total = p.vendedorInfo.positivas + p.vendedorInfo.negativas;
+      document.getElementById("detRepTexto").innerText = total === 0 ? "Nuevo en la plataforma" : `${Math.round((p.vendedorInfo.positivas / total) * 100)}% Positivas (${total} ventas)`;
+      document.getElementById("detTermometro").innerHTML = generarTermometroHTML(p.vendedorInfo);
+
+      renderizarPreguntas();
+      document.getElementById("modalProducto").style.display = "block";
+    }
+
+    function cerrarModal() {
+      document.getElementById("modalProducto").style.display = "none";
+    }
+
+    function renderizarPreguntas() {
+      const cont = document.getElementById("listaPreguntas");
+      const lista = appData.preguntas.filter(q => q.idProducto === productoSeleccionado.id);
+      cont.innerHTML = lista.length === 0 ? "<p style='font-size:12px; color:#888;'>Nadie ha preguntado aún.</p>" : "";
+      lista.forEach(q => {
+        cont.innerHTML += `
+          <div class="pregunta-item">
+            <strong>❓ ${q.pregunta}</strong>
+            ${q.respuesta ? `<div style="color:#00A650; margin-top:4px;">↳ 🏪 ${q.respuesta}</div>` : ""}
+          </div>
+        `;
+      });
+    }
+
+    async function enviarPregunta() {
+      const txt = document.getElementById("inputPregunta").value.trim();
+      if (!txt) return;
+      const data = await enviarPost({ accion: "hacerPregunta", idProducto: productoSeleccionado.id, usuario: "Vecino", pregunta: txt });
+      if (data.status === "ok") {
+        alert("Pregunta enviada.");
+        document.getElementById("inputPregunta").value = "";
+        cargarDatos();
+        cerrarModal();
+      } else {
+        alert(data.msg);
+      }
+    }
+
+    async function iniciarCompra() {
+      const tel = prompt("Ingresa tu número de teléfono para generar tu Código de Compra:");
+      if (!tel) return;
+      const data = await enviarPost({
+        accion: "iniciarCompra",
+        idProducto: productoSeleccionado.id,
+        idVendedor: productoSeleccionado.idVendedor,
+        telefonoComprador: tel
+      });
+      if (data.status === "ok") {
+        alert(`✅ Código generado: ${data.codigoVenta}\nGuárdalo para calificar cuando recibas tu compra. Te redirigimos al WhatsApp del vendedor.`);
+        let num = String(productoSeleccionado.vendedorInfo.whatsapp).replace(/\D/g, "");
+        if (num.startsWith("0")) num = "58" + num.substring(1);
+        const msg = encodeURIComponent(`Hola *${productoSeleccionado.tienda}*, vi tu oferta en *Mercado Ahorra-Ya*:\n📦 ${productoSeleccionado.titulo} ($${productoSeleccionado.precioUSD})\n🔑 Mi Código de Compra es: *${data.codigoVenta}*`);
+        window.open(`https://wa.me{num}?text=${msg}`, "_blank");
+      }
+    }
+
+    function compartirWhatsApp() {
+      const msg = encodeURIComponent(`🔥 ¡Mira esta oferta en *Mercado Ahorra-Ya* (${productoSeleccionado.sector})!\n🛒 *${productoSeleccionado.titulo}*\n💵 Precio: *$${productoSeleccionado.precioUSD}*\n🏪 Tienda: ${productoSeleccionado.tienda}\n\nEntra aquí para ver más precios baratos: ${window.location.href}`);
+      window.open(`https://wa.me{msg}`, "_blank");
+    }
+
+    async function reportarProducto() {
+      if (!confirm("¿Deseas reportar esta publicación por contenido indebido o falso?")) return;
+      await enviarPost({ accion: "reportarProducto", idProducto: productoSeleccionado.id });
+      alert("Reporte enviado. Si recibe 3 reportes se ocultará automáticamente.");
+      cerrarModal();
+      cargarDatos();
+    }
+
+    async function enviarCalificacion(voto) {
+      const cod = document.getElementById("codVentaCalificar").value.trim().toUpperCase();
+      if (!cod) return alert("Escribe el código de venta.");
+      const data = await enviarPost({ accion: "calificarVendedor", codigoVenta: cod, voto: voto });
+      if (data.status === "ok") {
+        alert("¡Gracias! Tu calificación actualizó el termómetro del vendedor.");
+        document.getElementById("codVentaCalificar").value = "";
+        cargarDatos();
+      } else {
+        alert(data.msg);
+      }
+    }
+
+    function comprimirImagen(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const MAX_WIDTH = 800;
+            const scale = MAX_WIDTH / img.width;
+            canvas.width = MAX_WIDTH;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.75));
+          };
+        };
+      });
+    }
+
+    function mostrarRegistro() {
+      document.getElementById("authBox").style.display = "none";
+      document.getElementById("registroBox").style.display = "block";
+    }
+    function cancelarRegistro() {
+      document.getElementById("registroBox").style.display = "none";
+      document.getElementById("authBox").style.display = "block";
+    }
+
+    async function registrarVendedor() {
+      const nombre = document.getElementById("regNombre").value.trim();
+      const sector = document.getElementById("regSector").value;
+      const whatsapp = document.getElementById("regWhatsapp").value.trim();
+      const pin = document.getElementById("regPin").value.trim();
+      if (!nombre || !whatsapp || !pin) return alert("Completa todos los campos.");
+
+      const data = await enviarPost({ accion: "registrarVendedor", nombre, sector, whatsapp, pin });
+      if (data.status === "ok") {
+        sesionActual = { rol: "VENDEDOR", idVendedor: data.idVendedor, nombre: data.nombre, sector: data.sector, whatsapp: data.whatsapp };
+        localStorage.setItem("ahorraya_sesion", JSON.stringify(sesionActual));
+        verificarSesion();
+      } else {
+        alert(data.msg);
+      }
+    }
+
+    async function iniciarSesion() {
+      const whatsapp = document.getElementById("loginUser").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      if (!whatsapp || !pin) return alert("Escribe usuario y PIN.");
+      try {
+        const data = await enviarPost({ accion: "login", whatsapp, pin });
+        if (data.status === "ok") {
+          sesionActual = data;
+          if (data.rol === "ADMIN") sesionActual.pinAdmin = pin;
+          localStorage.setItem("ahorraya_sesion", JSON.stringify(sesionActual));
+          verificarSesion();
+        } else {
+          alert(data.msg);
+        }
+      } catch (e) {
+        alert("Error de conexión con Apps Script: " + e.message);
+      }
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem("ahorraya_sesion");
+      sesionActual = null;
+      verificarSesion();
+    }
+
+    function verificarSesion() {
+      document.getElementById("authBox").style.display = "block";
+      document.getElementById("registroBox").style.display = "none";
+      document.getElementById("panelVendedor").style.display = "none";
+      document.getElementById("panelMatriz").style.display = "none";
+
+      if (!sesionActual) return;
+      document.getElementById("authBox").style.display = "none";
+
+      if (sesionActual.rol === "VENDEDOR") {
+        document.getElementById("panelVendedor").style.display = "block";
+        document.getElementById("nombreTiendaPanel").innerText = "🏪 " + sesionActual.nombre;
+        cargarPreguntasVendedor();
+      } else if (sesionActual.rol === "ADMIN") {
+        document.getElementById("panelMatriz").style.display = "block";
+        cargarDatosMatriz();
+      }
+    }
+
+    function cargarPreguntasVendedor() {
+      const cont = document.getElementById("listaPreguntasVendedor");
+      if (!cont) return;
+      const misProds = appData.productos.filter(p => String(p.idVendedor) === String(sesionActual.idVendedor)).map(p => p.id);
+      const pendientes = appData.preguntas.filter(q => misProds.includes(q.idProducto) && (!q.respuesta || String(q.respuesta).trim() === ""));
+      
+      if (pendientes.length === 0) {
+        cont.innerHTML = "<p style='color:#666; font-size:12px;'>No tienes preguntas pendientes por responder.</p>";
+        return;
+      }
+      cont.innerHTML = "";
+      pendientes.forEach(q => {
+        cont.innerHTML += `
+          <div style="border-bottom:1px solid #EEE; padding:8px 0;">
+            <strong>❓ ${q.pregunta}</strong>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <input type="text" id="resp-${q.id}" placeholder="Escribe tu respuesta..." style="flex:1; padding:6px; border:1px solid #CCC; border-radius:6px;">
+              <button class="btn btn-sm btn-naranja" onclick="responderDuda('${q.id}')">Responder</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function responderDuda(idPregunta) {
+      const txt = document.getElementById("resp-" + idPregunta).value.trim();
+      if (!txt) return;
+      const data = await enviarPost({ accion: "responderPregunta", idPregunta, respuesta: txt });
+      if (data.status === "ok") {
+        alert("✅ Respuesta publicada.");
+        cargarDatos();
+      } else {
+        alert(data.msg);
+      }
+    }
+
+    async function publicarProducto() {
+      const titulo = document.getElementById("prodTitulo").value.trim();
+      const categoria = document.getElementById("prodCategoria").value;
+      const precioUSD = document.getElementById("prodPrecio").value;
+      const esRemate = document.getElementById("prodRemate").value;
+      const file = document.getElementById("prodFoto").files.item(0);
+
+      if (!titulo || !precioUSD || !file) return alert("Completa título, precio y selecciona una foto.");
+      const btn = document.getElementById("btnPublicar");
+      btn.disabled = true;
+      btn.innerText = "Subiendo foto y publicando...";
+
+      const imagenBase64 = await comprimirImagen(file);
+      const data = await enviarPost({
+        accion: "publicarProducto",
+        idVendedor: sesionActual.idVendedor,
+        nombreTienda: sesionActual.nombre,
+        sector: sesionActual.sector,
+        titulo, categoria, precioUSD, esRemate, imagenBase64
+      });
+      btn.disabled = false;
+      btn.innerText = "Publicar Ahora";
+
+      if (data.status === "ok") {
+        alert(data.estado === "ACTIVO" ? "✅ ¡Producto publicado en vivo!" : "⏳ Enviado a revisión del administrador.");
+        document.getElementById("prodTitulo").value = "";
+        document.getElementById("prodPrecio").value = "";
+        document.getElementById("prodFoto").value = "";
+        cargarDatos();
+      } else {
+        alert(data.msg);
+      }
+    }
+
+    async function confirmarEntregaVendedor() {
+      const cod = document.getElementById("codConfirmarVendedor").value.trim().toUpperCase();
+      if (!cod) return;
+      const data = await enviarPost({ accion: "confirmarEntrega", codigoVenta: cod, idVendedor: sesionActual.idVendedor });
+      if (data.status === "ok") {
+        alert("✅ Entrega confirmada. El comprador ya puede calificar tu tienda.");
+        document.getElementById("codConfirmarVendedor").value = "";
+      } else {
+        alert(data.msg);
+      }
+    }
+
+    async function cargarDatosMatriz() {
+      document.getElementById("adminTasa").value = appData.config.TASA_DOLAR || "50.00";
+      document.getElementById("adminModo").value = appData.config.MODO_APROBACION || "AUTOMATICO";
+      document.getElementById("adminLinkApk").value = appData.config.LINK_APK || "";
+
+      const data = await enviarPost({ accion: "adminObtenerTodo", pinAdmin: sesionActual.pinAdmin });
+      if (data.status === "ok") {
+        const contProd = document.getElementById("listaAdminProductos");
+        contProd.innerHTML = "";
+        data.productos.forEach(p => {
+          const idProd = p.at(0);
+          const tienda = p.at(2);
+          const titulo = p.at(4);
+          const precio = p.at(6);
+          const estado = p.at(9);
+          const reportes = p.at(10);
+          contProd.innerHTML += `
+            <div style="border-bottom:1px solid #EEE; padding:8px 0; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>${titulo}</strong> ($${precio}) - <span style="color:#FF5722;">${estado}</span><br>
+                <small>Tienda: ${tienda} | Reportes: ${reportes}</small>
+              </div>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-sm btn-verde" onclick="cambiarEstadoProd('${idProd}', 'ACTIVO')">✔</button>
+                <button class="btn btn-sm btn-rojo" onclick="cambiarEstadoProd('${idProd}', 'ELIMINADO')">✖</button>
+              </div>
+            </div>
+          `;
+        });
+
+        const contVend = document.getElementById("listaAdminVendedores");
+        contVend.innerHTML = "";
+        data.vendedores.forEach(v => {
+          const idVend = v.at(0);
+          const nombre = v.at(1);
+          const sector = v.at(2);
+          const tel = v.at(3);
+          const estado = v.at(5);
+
+          const pos = v.at(6);
+          const neg = v.at(7);
+          contVend.innerHTML += `
+            <div style="border-bottom:1px solid #EEE; padding:8px 0; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>${nombre}</strong> (${sector}) - <strong>${estado}</strong><br>
+                <small>Tel: ${tel} | +${pos} / -${neg}</small>
+              </div>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-sm btn-verde" onclick="cambiarEstadoVend('${idVend}', 'ACTIVO')">Activar</button>
+                <button class="btn btn-sm btn-rojo" onclick="cambiarEstadoVend('${idVend}', 'SUSPENDIDO')">Pausar</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+    }
+
+    async function guardarConfigAdmin() {
+      const tasa = document.getElementById("adminTasa").value;
+      const modo = document.getElementById("adminModo").value;
+      const linkApk = document.getElementById("adminLinkApk").value.trim();
+      const logoFile = document.getElementById("adminLogoFile").files.item(0);
+
+      let logoBase64 = null;
+      if (logoFile) {
+        logoBase64 = await comprimirImagen(logoFile);
+      }
+
+      const data = await enviarPost({
+        accion: "adminActualizarConfig",
+        pinAdmin: sesionActual.pinAdmin,
+        tasa, modo, linkApk, logoBase64
+      });
+      if (data.status === "ok") {
+        alert("✅ Configuración y Logo actualizados en la Hoja de Cálculo.");
+        cargarDatos();
+      } else {
+        alert("Error: " + data.msg);
+      }
+    }
+
+    async function cambiarEstadoProd(idProducto, nuevoEstado) {
+      await enviarPost({ accion: "adminCambiarEstadoProducto", pinAdmin: sesionActual.pinAdmin, idProducto, nuevoEstado });
+      cargarDatosMatriz();
+      cargarDatos();
+    }
+
+    async function cambiarEstadoVend(idVendedor, nuevoEstado) {
+      await enviarPost({ accion: "adminCambiarEstadoVendedor", pinAdmin: sesionActual.pinAdmin, idVendedor, nuevoEstado });
+      cargarDatosMatriz();
+      cargarDatos();
+    }
+  </script>
+</body>
+</html>
