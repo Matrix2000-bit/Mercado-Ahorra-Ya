@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mercado Ahorra-Ya | Ciudad Bolívar</title>
+  <title>Mercado Ahorra-Ya</title>
   <style>
+   
     :root {
       --naranja: #FF5722;
       --naranja-oscuro: #E64A19;
@@ -141,37 +142,51 @@
     .panel-box { background: var(--blanco); padding: 15px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     .pregunta-item { background: #F8FAFC; padding: 8px; border-radius: 6px; margin-top: 6px; font-size: 13px; border-left: 3px solid var(--naranja); }
     .loader { text-align: center; padding: 30px; font-weight: bold; color: var(--naranja); }
-  </style>
+   </style>
 </head>
 <body>
 
-  <header>
-    <div class="top-bar">
-      <div class="logo-box" onclick="cambiarVista('inicio')">
-        <img id="imgLogo" class="logo-img" alt="Logo">
-        <div id="textoLogo" class="logo-texto">Mercado<br><span>Ahorra-Ya</span></div>
-      </div>
-      <div class="search-box">
-        <input type="text" id="inputBuscar" placeholder="Buscar más barato hoy..." onkeyup="filtrarProductos()">
-      </div>
-      <div onclick="abrirNotificaciones()" style="position:relative; cursor:pointer; font-size:20px; color:white; padding:2px 4px;">
-        🔔
-        <span id="badgeNotif" style="display:none; position:absolute; top:-2px; right:-2px; background:#0F172A; color:white; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:10px;">0</span>
-      </div>
+ <!-- OVERLAY DE MANTENIMIENTO -->
+  <div id="overlayMantenimiento" style="display: none;">
+    <div class="mant-card">
+      <div style="font-size: 46px; margin-bottom: 10px;">🛠️</div>
+      <h2 style="color: var(--azul); margin-bottom: 8px;">Estamos mejorando para ti</h2>
+      <p style="font-size: 14px; color: #475569; line-height: 1.5; margin-bottom: 18px;">
+        En estos momentos <strong>Mercado Ahorra-Ya</strong> se encuentra en mantenimiento programado para brindarte una mejor experiencia. Volvemos en unos minutos.
+      </p>
+      <button class="btn btn-sm" style="background:#F1F5F9; color:#64748B;" onclick="accesoAdminMantenimiento()">Acceso Administrador</button>
     </div>
-    <div class="sub-bar">
-      <div>
-        📍 <select id="filtroSector" onchange="filtrarProductos()">
-          <option value="TODOS">Toda Ciudad Bolívar</option>
-          <option value="La Sabanita">La Sabanita</option>
-          <option value="Vista Hermosa">Vista Hermosa</option>
-          <option value="Agua Salada">Agua Salada</option>
-          <option value="Catedral">Catedral / Centro</option>
-          <option value="José Antonio Páez">José Antonio Páez</option>
-          <option value="Marhuanta">Marhuanta</option>
-        </select>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="top-bar">
+        <div class="logo-box" onclick="cambiarVista('inicio')">
+          <img id="imgLogo" class="logo-img" alt="Logo">
+          <div id="textoLogo" class="logo-texto">Mercado<br><span>Ahorra-Ya</span></div>
+        </div>
+        <div class="search-box">
+          <input type="text" id="inputBuscar" placeholder="Buscar más barato hoy..." onkeyup="filtrarProductos()">
+        </div>
+        <div onclick="abrirNotificaciones()" style="position:relative; cursor:pointer; font-size:20px; color:white; padding:2px 4px;">
+          🔔
+          <span id="badgeNotif" style="display:none; position:absolute; top:-2px; right:-2px; background:#0F172A; color:white; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:10px;">0</span>
+        </div>
       </div>
-      <div class="tasa-badge">Tasa: Bs. <span id="tasaDisplay">50.00</span></div>
+      <div class="sub-bar">
+        <div>
+          📍 <select id="filtroSector" onchange="filtrarProductos()">
+            <option value="TODOS">Toda Ciudad Bolívar</option>
+            <option value="La Sabanita">La Sabanita</option>
+            <option value="Vista Hermosa">Vista Hermosa</option>
+            <option value="Agua Salada">Agua Salada</option>
+            <option value="Catedral">Catedral / Centro</option>
+            <option value="José Antonio Páez">José Antonio Páez</option>
+            <option value="Marhuanta">Marhuanta</option>
+          </select>
+        </div>
+        <div class="tasa-badge">Tasa: Bs. <span id="tasaDisplay">50.00</span></div>
+      </div>
     </div>
   </header>
 
@@ -210,6 +225,15 @@
         <button class="btn btn-rojo" onclick="enviarCalificacion('NEGATIVO')">👎 Incumplió (Rojo)</button>
       </div>
     </div>
+
+    <div class="panel-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <h4>🧾 Mis Códigos de Compra Guardados</h4>
+        <button class="btn btn-sm" style="background:#FEE2E2; color:#DC2626; font-size:11px;" onclick="limpiarTodoHistorial()">Limpiar Todo</button>
+      </div>
+      <p style="font-size:12px; color:#666; margin-bottom:8px;">Toca el teléfono para llamar, copia tu código o elimina compras viejas:</p>
+      <div id="listaMisCompras"></div>
+    </div>
   </div>
 
   <div id="vista-perfil" class="vista contenedor">
@@ -228,7 +252,7 @@
       <hr style="margin:15px 0; border:0; border-top:1px solid #EEE;">
       <button class="btn btn-azul" onclick="mostrarRegistro()">Crear Cuenta de Vendedor Gratis</button>
     </div>
-
+    
     <div id="registroBox" class="panel-box" style="display:none;">
       <h3>📝 Registrar Bodega o Negocio</h3>
       <div class="form-group">
@@ -326,9 +350,19 @@
         <div class="form-group">
           <label>🛡️ Moderación de Publicaciones Nuevas</label>
           <select id="adminModo">
-            <option value="AUTOMATICO">Publicación Inmediata (Automático)</option>
+            <option value="AUTOMATICO">Publicar automáticamente</option>
             <option value="MANUAL">Aprobar manualmente antes de salir</option>
           </select>
+        </div>
+        <div class="form-group">
+          <label>🛠️ Modo Mantenimiento de la Plataforma</label>
+          <div class="switch-row">
+            <span style="font-size:13px; color:#334155;">Bloquear vista pública con aviso</span>
+            <label class="switch">
+              <input type="checkbox" id="adminMantenimiento">
+              <span class="slider"></span>
+            </label>
+          </div>
         </div>
         <div class="form-group">
           <label>📲 Enlace de Descarga Directa APK (Google Drive)</label>
@@ -366,7 +400,7 @@
         <div id="detTermometro" class="termometro"></div>
       </div>
 
-      <button class="btn btn-verde" onclick="iniciarCompra()">🛒 Comprar y Contactar por WhatsApp</button>
+      <button class="btn btn-verde" onclick="iniciarCompra()">🛒 Comprar y Ver Datos del Vendedor</button>
       <div style="display:flex; gap:8px; margin-top:8px;">
         <button class="btn btn-sm btn-azul" style="flex:1;" onclick="compartirWhatsApp()">📤 Compartir Oferta</button>
         <button class="btn btn-sm" style="flex:1; background:#FEE2E2; color:#DC2626;" onclick="reportarProducto()">🚩 Reportar Falla/Abuso</button>
@@ -382,10 +416,38 @@
     </div>
   </div>
 
+  <div id="modalFichaCompra" class="modal">
+    <div class="modal-content" style="border-top: 5px solid var(--verde);">
+      <span class="close-btn" onclick="document.getElementById('modalFichaCompra').style.display='none'">&times;</span>
+      <h3 style="color: var(--verde); margin-bottom: 6px;">✅ ¡Orden Generada!</h3>
+      <p style="font-size: 12px; color: #666; margin-bottom: 12px;">Tu código quedó guardado en la pestaña <strong>Calificar</strong>. Toca el número para llamar o copia los datos para escribirle por WhatsApp:</p>
+      
+      <div style="background: #F0FDF4; border: 1px dashed #00A650; padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 12px;">
+        <small style="color: #166534; font-weight: bold;">CÓDIGO DE COMPRA</small>
+        <div id="fichaCodigo" style="font-size: 24px; font-weight: 900; color: var(--azul); letter-spacing: 1px;">VENTA-00000</div>
+      </div>
+
+      <div style="background: #F8FAFC; padding: 12px; border-radius: 8px; font-size: 13px; line-height: 1.8; margin-bottom: 14px;">
+        <div>🏪 <strong>Tienda:</strong> <span id="fichaTienda"></span></div>
+        <div>📍 <strong>Sector:</strong> <span id="fichaSector"></span></div>
+        <div>📱 <strong>Teléfono Vendedor:</strong> <a id="fichaWhatsapp" href="#" style="color: #0284C7; font-weight: 800; text-decoration: underline; font-size: 15px;"></a></div>
+        <div>📦 <strong>Producto:</strong> <span id="fichaProducto"></span></div>
+        <div>💵 <strong>Monto:</strong> <span id="fichaMonto" style="font-weight:bold; color:var(--verde);"></span></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="btnCopiarNumeroFicha" class="btn btn-azul" onclick="copiarDesdeFicha('numero')">📋 Copiar Número del Vendedor</button>
+
+
+        <button id="btnCopiarCodigoFicha" class="btn btn-naranja" onclick="copiarDesdeFicha('codigo')">📋 Copiar Código de Compra</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modalNotif" class="modal">
     <div class="modal-content">
       <span class="close-btn" onclick="document.getElementById('modalNotif').style.display='none'">&times;</span>
-      <h3>🔔 Avisos y Respuestas Recientes</h3>
+      <h3>🔔 Avisos y Mensajes</h3>
       <div id="listaNotif" style="margin-top:10px; font-size:13px;"></div>
     </div>
   </div>
@@ -396,533 +458,773 @@
     <div class="nav-item" onclick="cambiarVista('perfil', this)"><span>🏪</span>Vender / Matriz</div>
   </nav>
 
-  <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxWDQVxu5S9vFgNBgADkKfQTcvsIHM1cCds8iQRd_Eo3wnYuN9Rl7orTo6ZqlNGnVrhiA/exec";
+     
+      <script>
+ const API_URL = "https://script.google.com/macros/s/AKfycbxWDQVxu5S9vFgNBgADkKfQTcvsIHM1cCds8iQRd_Eo3wnYuN9Rl7orTo6ZqlNGnVrhiA/exec";
 
-    let appData = { config: {}, productos: [], preguntas: [] };
-    let categoriaActual = "TODAS";
-    let productoSeleccionado = null;
-    let sesionActual = JSON.parse(localStorage.getItem("ahorraya_sesion")) || null;
+let appData = { config: {}, productos: [], preguntas: [] };
+let categoriaActual = "TODAS";
+let productoSeleccionado = null;
+let sesionActual = JSON.parse(localStorage.getItem("ahorraya_sesion")) || null;
+let misCompras = JSON.parse(localStorage.getItem("ahorraya_mis_compras")) || [];
+let notifLeidasLocal = JSON.parse(localStorage.getItem("ahorraya_notif_leidas")) || [];
 
-    async function enviarPost(datosObj) {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        mode: "cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(datosObj)
-      });
-      return await res.json();
+function formatearTelefonoVisual(numRaw) {
+  let num = String(numRaw || "").replace(/\D/g, "");
+  if (num.startsWith("58") && num.length === 12) num = "0" + num.substring(2);
+  else if (num.length === 10 && !num.startsWith("0")) num = "0" + num;
+  return num;
+}
+
+function normalizarTelefonoDB(numRaw) {
+  const txt = String(numRaw || "").trim();
+  if (txt.toUpperCase() === "ADMIN") return "ADMIN";
+  let num = txt.replace(/\D/g, "");
+  if (num.startsWith("58") && num.length === 12) num = num.substring(2);
+  if (num.startsWith("0")) num = num.substring(1);
+  return num;
+}
+
+function copiarAlPortapapeles(texto, btnElement, textoOriginal) {
+  if (!texto) return;
+  const confirmar = () => {
+    if (btnElement) {
+      btnElement.innerText = "✅ ¡Copiado!";
+      setTimeout(() => { btnElement.innerText = textoOriginal; }, 2000);
     }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(texto).then(confirmar).catch(() => fallbackCopiar(texto, confirmar));
+  } else {
+    fallbackCopiar(texto, confirmar);
+  }
+}
 
-    function cambiarVista(vista, el) {
-      document.querySelectorAll(".vista").forEach(v => v.classList.remove("activa"));
-      const destino = document.getElementById("vista-" + vista);
-      if (destino) destino.classList.add("activa");
-      if (el) {
-        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("activo"));
-        el.classList.add("activo");
+function fallbackCopiar(texto, callback) {
+  const temp = document.createElement("textarea");
+  temp.value = texto;
+  document.body.appendChild(temp);
+  temp.select();
+  document.execCommand("copy");
+  document.body.removeChild(temp);
+  if (callback) callback();
+}
+
+function copiarDesdeFicha(tipo) {
+  if (tipo === "numero") {
+    const num = document.getElementById("fichaWhatsapp").innerText.trim();
+    const btn = document.getElementById("btnCopiarNumeroFicha");
+    copiarAlPortapapeles(num, btn, "📋 Copiar Número del Vendedor");
+  } else if (tipo === "codigo") {
+    const cod = document.getElementById("fichaCodigo").innerText.trim();
+    const btn = document.getElementById("btnCopiarCodigoFicha");
+    copiarAlPortapapeles(cod, btn, "📋 Copiar Código de Compra");
+  }
+}
+
+function compartirWhatsApp() {
+  const enlace = window.location.origin + window.location.pathname;
+  const textoComp = "Mira esta oferta en Mercado Ahorra-Ya (" + productoSeleccionado.sector + "):\n" +
+                    productoSeleccionado.titulo + "\n" +
+                    "Precio: $" + productoSeleccionado.precioUSD + "\n" +
+                    "Tienda: " + productoSeleccionado.tienda + "\n\n" +
+                    "Entra aqui para ver mas precios baratos:\n" + enlace;
+
+  if (navigator.share) {
+    navigator.share({
+      title: "Mercado Ahorra-Ya",
+      text: textoComp
+    }).catch(function() {
+      const urlWa = "https://whatsapp.com" + encodeURIComponent(textoComp);
+      window.open(urlWa, "_blank");
+    });
+  } else {
+    const urlWa = "https://whatsapp.com" + encodeURIComponent(textoComp);
+    window.open(urlWa, "_blank");
+  }
+}
+
+async function enviarPost(datosObj) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    mode: "cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(datosObj)
+  });
+  return await res.json();
+}
+
+function cambiarVista(vista, el) {
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("activa"));
+  const destino = document.getElementById("vista-" + vista);
+  if (destino) destino.classList.add("activa");
+  if (el) {
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("activo"));
+    el.classList.add("activo");
+  }
+  if (vista === "compras") renderizarMisCompras();
+}
+
+window.onload = () => {
+  cargarDatos();
+  verificarSesion();
+  renderizarMisCompras();
+};
+
+async function cargarDatos() {
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    if (data.status === "ok") {
+      appData = data;
+      document.getElementById("loader").style.display = "none";
+      document.getElementById("tasaDisplay").innerText = Number(data.config.TASA_DOLAR || 50).toFixed(2);
+
+      const enMant = String(data.config.MODO_MANTENIMIENTO || "OFF").toUpperCase() === "ON";
+      if (enMant && (!sesionActual || sesionActual.rol !== "ADMIN")) {
+        document.getElementById("overlayMantenimiento").style.display = "flex";
+      } else {
+        document.getElementById("overlayMantenimiento").style.display = "none";
       }
-    }
 
-    window.onload = () => {
-      cargarDatos();
-      verificarSesion();
-    };
-
-    async function cargarDatos() {
-      try {
-        const res = await fetch(API_URL);
-        const data = await res.json();
-        if (data.status === "ok") {
-          appData = data;
-          document.getElementById("loader").style.display = "none";
-          document.getElementById("tasaDisplay").innerText = Number(data.config.TASA_DOLAR || 50).toFixed(2);
-          
-          if (data.config.LOGO_URL && String(data.config.LOGO_URL).trim() !== "") {
-            const img = document.getElementById("imgLogo");
-            img.src = String(data.config.LOGO_URL).trim();
-            img.style.display = "block";
-            document.getElementById("textoLogo").style.display = "none";
-          }
-
-          if (data.config.LINK_APK && String(data.config.LINK_APK).trim() !== "") {
-            document.getElementById("apkBanner").style.display = "flex";
-            document.getElementById("linkDescargaApk").href = String(data.config.LINK_APK).trim();
-          }
-
-          filtrarProductos();
-          actualizarCampanita();
-          if (sesionActual && sesionActual.rol === "VENDEDOR") {
-            cargarPreguntasVendedor();
-          }
-        }
-      } catch (e) {
-        document.getElementById("loader").innerText = "Error de conexión. Verifica tu URL de Apps Script.";
+      if (data.config.LOGO_URL && String(data.config.LOGO_URL).trim() !== "") {
+        const img = document.getElementById("imgLogo");
+        img.src = String(data.config.LOGO_URL).trim();
+        img.style.display = "block";
+        document.getElementById("textoLogo").style.display = "none";
       }
-    }
 
-    function actualizarCampanita() {
-      const respondidas = appData.preguntas.filter(q => q.respuesta && String(q.respuesta).trim() !== "");
-      const badge = document.getElementById("badgeNotif");
-      if (badge && respondidas.length > 0) {
-        badge.style.display = "inline-block";
-        badge.innerText = respondidas.length;
+      if (data.config.LINK_APK && String(data.config.LINK_APK).trim() !== "") {
+        document.getElementById("apkBanner").style.display = "flex";
+        document.getElementById("linkDescargaApk").href = String(data.config.LINK_APK).trim();
       }
-    }
 
-    function abrirNotificaciones() {
-      const cont = document.getElementById("listaNotif");
-      const respondidas = appData.preguntas.filter(q => q.respuesta && String(q.respuesta).trim() !== "");
-      cont.innerHTML = respondidas.length === 0 ? "<p style='color:#666;'>No hay mensajes nuevos por ahora.</p>" : "";
-      respondidas.slice().reverse().forEach(q => {
-        cont.innerHTML += `
-          <div class="pregunta-item">
-            <small style="color:#666;">Pregunta: "${q.pregunta}"</small><br>
-            <strong style="color:#00A650;">🏪 Respuesta: ${q.respuesta}</strong>
-          </div>
-        `;
-      });
-      document.getElementById("modalNotif").style.display = "block";
-    }
-
-    function seleccionarCategoria(cat, el) {
-      categoriaActual = cat;
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("activo"));
-      el.classList.add("activo");
       filtrarProductos();
-    }
-
-    function filtrarProductos() {
-      const texto = document.getElementById("inputBuscar").value.toLowerCase();
-      const sector = document.getElementById("filtroSector").value;
-      const tasa = Number(appData.config.TASA_DOLAR || 50);
-
-      let lista = appData.productos.filter(p => {
-        const coincideTexto = String(p.titulo).toLowerCase().includes(texto) || String(p.tienda).toLowerCase().includes(texto);
-        const coincideSector = (sector === "TODOS" || p.sector === sector);
-        let coincideCat = true;
-        if (categoriaActual === "REMATE") coincideCat = (p.esRemate === "SI");
-        else if (categoriaActual !== "TODAS" && categoriaActual !== "BARATO") coincideCat = (p.categoria === categoriaActual);
-        return coincideTexto && coincideSector && coincideCat;
-      });
-
-      if (categoriaActual === "BARATO") {
-        lista.sort((a, b) => a.precioUSD - b.precioUSD);
-      }
-
-      const grid = document.getElementById("gridProductos");
-      grid.innerHTML = "";
-
-      if (lista.length === 0) {
-        grid.innerHTML = "<p style='grid-column:1/-1; text-align:center; padding:20px; color:#666;'>No se encontraron ofertas con ese filtro.</p>";
-        return;
-      }
-
-      lista.forEach(p => {
-        const bs = (Number(p.precioUSD) * tasa).toFixed(2);
-        const termHTML = generarTermometroHTML(p.vendedorInfo);
-        const remateTag = p.esRemate === "SI" ? `<div class="badge-remate">⏳ REMATE 24H</div>` : "";
-        const prodSeguro = JSON.stringify(p).replace(/'/g, "&#39;");
-
-        grid.innerHTML += `
-          <div class="card" onclick='abrirProducto(${prodSeguro})'>
-            ${remateTag}
-            <img src="${p.foto}" alt="${p.titulo}" loading="lazy">
-            <div class="card-body">
-              <div>
-                <div class="precio-usd">$${Number(p.precioUSD).toFixed(2)}</div>
-                <div class="precio-bs">Bs. ${bs}</div>
-                <div class="titulo-prod">${p.titulo}</div>
-              </div>
-              <div>
-                <div class="tienda-info">
-                  <span>${p.tienda}</span>
-                  <span>📍 ${p.sector}</span>
-                </div>
-                ${termHTML}
-              </div>
-            </div>
-          </div>
-        `;
-      });
-    }
-
-    function generarTermometroHTML(vend) {
-      const total = (vend.positivas || 0) + (vend.negativas || 0);
-      if (total < 1) {
-        return `<div class="termometro"><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div><div class="t-bar"></div></div>`;
-      }
-      const pct = (vend.positivas / total) * 100;
-      return `
-        <div class="termometro">
-          <div class="t-bar t-rojo ${pct < 40 ? 'on' : ''}"></div>
-          <div class="t-bar t-naranja ${pct >= 40 && pct < 60 ? 'on' : ''}"></div>
-          <div class="t-bar t-amarillo ${pct >= 60 && pct < 80 ? 'on' : ''}"></div>
-          <div class="t-bar t-verde1 ${pct >= 80 && pct < 95 ? 'on' : ''}"></div>
-          <div class="t-bar t-verde2 ${pct >= 95 ? 'on' : ''}"></div>
-        </div>
-      `;
-    }
-
-    function abrirProducto(p) {
-      productoSeleccionado = p;
-      const tasa = Number(appData.config.TASA_DOLAR || 50);
-      document.getElementById("detFoto").src = p.foto;
-      document.getElementById("detTitulo").innerText = p.titulo;
-      document.getElementById("detPrecioUsd").innerText = "$" + Number(p.precioUSD).toFixed(2);
-      document.getElementById("detPrecioBs").innerText = "Bs. " + (Number(p.precioUSD) * tasa).toFixed(2);
-      document.getElementById("detTienda").innerText = p.tienda;
-      document.getElementById("detSector").innerText = p.sector;
-
-      const total = p.vendedorInfo.positivas + p.vendedorInfo.negativas;
-      document.getElementById("detRepTexto").innerText = total === 0 ? "Nuevo en la plataforma" : `${Math.round((p.vendedorInfo.positivas / total) * 100)}% Positivas (${total} ventas)`;
-      document.getElementById("detTermometro").innerHTML = generarTermometroHTML(p.vendedorInfo);
-
-      renderizarPreguntas();
-      document.getElementById("modalProducto").style.display = "block";
-    }
-
-    function cerrarModal() {
-      document.getElementById("modalProducto").style.display = "none";
-    }
-
-    function renderizarPreguntas() {
-      const cont = document.getElementById("listaPreguntas");
-      const lista = appData.preguntas.filter(q => q.idProducto === productoSeleccionado.id);
-      cont.innerHTML = lista.length === 0 ? "<p style='font-size:12px; color:#888;'>Nadie ha preguntado aún.</p>" : "";
-      lista.forEach(q => {
-        cont.innerHTML += `
-          <div class="pregunta-item">
-            <strong>❓ ${q.pregunta}</strong>
-            ${q.respuesta ? `<div style="color:#00A650; margin-top:4px;">↳ 🏪 ${q.respuesta}</div>` : ""}
-          </div>
-        `;
-      });
-    }
-
-    async function enviarPregunta() {
-      const txt = document.getElementById("inputPregunta").value.trim();
-      if (!txt) return;
-      const data = await enviarPost({ accion: "hacerPregunta", idProducto: productoSeleccionado.id, usuario: "Vecino", pregunta: txt });
-      if (data.status === "ok") {
-        alert("Pregunta enviada.");
-        document.getElementById("inputPregunta").value = "";
-        cargarDatos();
-        cerrarModal();
-      } else {
-        alert(data.msg);
-      }
-    }
-
-    async function iniciarCompra() {
-      const tel = prompt("Ingresa tu número de teléfono para generar tu Código de Compra:");
-      if (!tel) return;
-      const data = await enviarPost({
-        accion: "iniciarCompra",
-        idProducto: productoSeleccionado.id,
-        idVendedor: productoSeleccionado.idVendedor,
-        telefonoComprador: tel
-      });
-      if (data.status === "ok") {
-        alert(`✅ Código generado: ${data.codigoVenta}\nGuárdalo para calificar cuando recibas tu compra. Te redirigimos al WhatsApp del vendedor.`);
-        let num = String(productoSeleccionado.vendedorInfo.whatsapp).replace(/\D/g, "");
-        if (num.startsWith("0")) num = "58" + num.substring(1);
-        const msg = encodeURIComponent(`Hola *${productoSeleccionado.tienda}*, vi tu oferta en *Mercado Ahorra-Ya*:\n📦 ${productoSeleccionado.titulo} ($${productoSeleccionado.precioUSD})\n🔑 Mi Código de Compra es: *${data.codigoVenta}*`);
-        window.open(`https://wa.me{num}?text=${msg}`, "_blank");
-      }
-    }
-
-    function compartirWhatsApp() {
-      const msg = encodeURIComponent(`🔥 ¡Mira esta oferta en *Mercado Ahorra-Ya* (${productoSeleccionado.sector})!\n🛒 *${productoSeleccionado.titulo}*\n💵 Precio: *$${productoSeleccionado.precioUSD}*\n🏪 Tienda: ${productoSeleccionado.tienda}\n\nEntra aquí para ver más precios baratos: ${window.location.href}`);
-      window.open(`https://wa.me{msg}`, "_blank");
-    }
-
-    async function reportarProducto() {
-      if (!confirm("¿Deseas reportar esta publicación por contenido indebido o falso?")) return;
-      await enviarPost({ accion: "reportarProducto", idProducto: productoSeleccionado.id });
-      alert("Reporte enviado. Si recibe 3 reportes se ocultará automáticamente.");
-      cerrarModal();
-      cargarDatos();
-    }
-
-    async function enviarCalificacion(voto) {
-      const cod = document.getElementById("codVentaCalificar").value.trim().toUpperCase();
-      if (!cod) return alert("Escribe el código de venta.");
-      const data = await enviarPost({ accion: "calificarVendedor", codigoVenta: cod, voto: voto });
-      if (data.status === "ok") {
-        alert("¡Gracias! Tu calificación actualizó el termómetro del vendedor.");
-        document.getElementById("codVentaCalificar").value = "";
-        cargarDatos();
-      } else {
-        alert(data.msg);
-      }
-    }
-
-    function comprimirImagen(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = (event) => {
-          const img = new Image();
-          img.src = event.target.result;
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const MAX_WIDTH = 800;
-            const scale = MAX_WIDTH / img.width;
-            canvas.width = MAX_WIDTH;
-            canvas.height = img.height * scale;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.75));
-          };
-        };
-      });
-    }
-
-    function mostrarRegistro() {
-      document.getElementById("authBox").style.display = "none";
-      document.getElementById("registroBox").style.display = "block";
-    }
-    function cancelarRegistro() {
-      document.getElementById("registroBox").style.display = "none";
-      document.getElementById("authBox").style.display = "block";
-    }
-
-    async function registrarVendedor() {
-      const nombre = document.getElementById("regNombre").value.trim();
-      const sector = document.getElementById("regSector").value;
-      const whatsapp = document.getElementById("regWhatsapp").value.trim();
-      const pin = document.getElementById("regPin").value.trim();
-      if (!nombre || !whatsapp || !pin) return alert("Completa todos los campos.");
-
-      const data = await enviarPost({ accion: "registrarVendedor", nombre, sector, whatsapp, pin });
-      if (data.status === "ok") {
-        sesionActual = { rol: "VENDEDOR", idVendedor: data.idVendedor, nombre: data.nombre, sector: data.sector, whatsapp: data.whatsapp };
-        localStorage.setItem("ahorraya_sesion", JSON.stringify(sesionActual));
-        verificarSesion();
-      } else {
-        alert(data.msg);
-      }
-    }
-
-    async function iniciarSesion() {
-      const whatsapp = document.getElementById("loginUser").value.trim();
-      const pin = document.getElementById("loginPin").value.trim();
-      if (!whatsapp || !pin) return alert("Escribe usuario y PIN.");
-      try {
-        const data = await enviarPost({ accion: "login", whatsapp, pin });
-        if (data.status === "ok") {
-          sesionActual = data;
-          if (data.rol === "ADMIN") sesionActual.pinAdmin = pin;
-          localStorage.setItem("ahorraya_sesion", JSON.stringify(sesionActual));
-          verificarSesion();
-        } else {
-          alert(data.msg);
-        }
-      } catch (e) {
-        alert("Error de conexión con Apps Script: " + e.message);
-      }
-    }
-
-    function cerrarSesion() {
-      localStorage.removeItem("ahorraya_sesion");
-      sesionActual = null;
-      verificarSesion();
-    }
-
-    function verificarSesion() {
-      document.getElementById("authBox").style.display = "block";
-      document.getElementById("registroBox").style.display = "none";
-      document.getElementById("panelVendedor").style.display = "none";
-      document.getElementById("panelMatriz").style.display = "none";
-
-      if (!sesionActual) return;
-      document.getElementById("authBox").style.display = "none";
-
-      if (sesionActual.rol === "VENDEDOR") {
-        document.getElementById("panelVendedor").style.display = "block";
-        document.getElementById("nombreTiendaPanel").innerText = "🏪 " + sesionActual.nombre;
+      actualizarCampanita();
+      if (sesionActual && sesionActual.rol === "VENDEDOR") {
         cargarPreguntasVendedor();
-      } else if (sesionActual.rol === "ADMIN") {
-        document.getElementById("panelMatriz").style.display = "block";
-        cargarDatosMatriz();
       }
     }
+  } catch (e) {
+    document.getElementById("loader").innerText = "Error de conexión. Verifica tu URL de Apps Script.";
+  }
+}
 
-    function cargarPreguntasVendedor() {
-      const cont = document.getElementById("listaPreguntasVendedor");
-      if (!cont) return;
-      const misProds = appData.productos.filter(p => String(p.idVendedor) === String(sesionActual.idVendedor)).map(p => p.id);
-      const pendientes = appData.preguntas.filter(q => misProds.includes(q.idProducto) && (!q.respuesta || String(q.respuesta).trim() === ""));
-      
-      if (pendientes.length === 0) {
-        cont.innerHTML = "<p style='color:#666; font-size:12px;'>No tienes preguntas pendientes por responder.</p>";
-        return;
+function accesoAdminMantenimiento() {
+  document.getElementById("overlayMantenimiento").style.display = "none";
+  cambiarVista("perfil");
+}
+
+function obtenerNotificacionesUsuario() {
+  if (!sesionActual || sesionActual.rol !== "VENDEDOR") return [];
+  const misProds = appData.productos
+    .filter(p => String(p.idVendedor) === String(sesionActual.idVendedor))
+    .map(p => String(p.id));
+  return appData.preguntas.filter(q =>
+    misProds.includes(String(q.idProducto)) &&
+    (!q.respuesta || String(q.respuesta).trim() === "") &&
+    String(q.leido || "NO").toUpperCase() !== "SI" &&
+    !notifLeidasLocal.includes(String(q.id))
+  );
+}
+
+function actualizarCampanita() {
+  const badge = document.getElementById("badgeNotif");
+  if (!badge) return;
+  const pendientes = obtenerNotificacionesUsuario();
+  if (pendientes.length > 0) {
+    badge.style.display = "inline-block";
+    badge.innerText = pendientes.length;
+  } else {
+    badge.style.display = "none";
+    badge.innerText = "0";
+  }
+}
+
+async function abrirNotificaciones() {
+  const cont = document.getElementById("listaNotif");
+  if (!sesionActual || sesionActual.rol !== "VENDEDOR") {
+    cont.innerHTML = "<p style='color:#666;'>Inicia sesión con tu cuenta de vendedor para ver las preguntas de tus publicaciones.</p>";
+    document.getElementById("modalNotif").style.display = "block";
+    return;
+  }
+
+  const pendientes = obtenerNotificacionesUsuario();
+  cont.innerHTML = pendientes.length === 0
+    ? "<p style='color:#666;'>No tienes preguntas nuevas en tus publicaciones.</p>"
+    : "";
+
+  pendientes.slice().reverse().forEach(q => {
+    const prod = appData.productos.find(p => String(p.id) === String(q.idProducto));
+    const nombreProd = prod ? prod.titulo : "Tu publicación";
+    cont.innerHTML += "<div class='pregunta-item'><small style='color:#FF5722; font-weight:bold;'>" + nombreProd + "</small><br><span>" + q.pregunta + "</span></div>";
+  });
+
+  document.getElementById("modalNotif").style.display = "block";
+
+  if (pendientes.length > 0) {
+    const idsLeidos = pendientes.map(q => String(q.id));
+    pendientes.forEach(q => {
+      q.leido = "SI";
+      if (!notifLeidasLocal.includes(String(q.id))) {
+        notifLeidasLocal.push(String(q.id));
       }
-      cont.innerHTML = "";
-      pendientes.forEach(q => {
-        cont.innerHTML += `
-          <div style="border-bottom:1px solid #EEE; padding:8px 0;">
-            <strong>❓ ${q.pregunta}</strong>
-            <div style="display:flex; gap:6px; margin-top:6px;">
-              <input type="text" id="resp-${q.id}" placeholder="Escribe tu respuesta..." style="flex:1; padding:6px; border:1px solid #CCC; border-radius:6px;">
-              <button class="btn btn-sm btn-naranja" onclick="responderDuda('${q.id}')">Responder</button>
-            </div>
-          </div>
-        `;
-      });
+    });
+    localStorage.setItem("ahorraya_notif_leidas", JSON.stringify(notifLeidasLocal));
+    actualizarCampanita();
+    await enviarPost({ accion: "marcarPreguntasLeidas", ids: idsLeidos });
+  }
+}
+
+function seleccionarCategoria(cat, el) {
+  categoriaActual = cat;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("activo"));
+  el.classList.add("activo");
+  filtrarProductos();
+}
+
+function filtrarProductos() {
+  const texto = document.getElementById("inputBuscar").value.toLowerCase();
+  const sector = document.getElementById("filtroSector").value;
+  const tasa = Number(appData.config.TASA_DOLAR || 50);
+
+  let lista = appData.productos.filter(p => {
+    const coincideTexto = String(p.titulo).toLowerCase().includes(texto) || String(p.tienda).toLowerCase().includes(texto);
+    const coincideSector = (sector === "TODOS" || p.sector === sector);
+    let coincideCat = true;
+    if (categoriaActual === "REMATE") coincideCat = (p.esRemate === "SI");
+    else if (categoriaActual !== "TODAS" && categoriaActual !== "BARATO") coincideCat = (p.categoria === categoriaActual);
+    return coincideTexto && coincideSector && coincideCat;
+  });
+
+  if (categoriaActual === "BARATO") {
+    lista.sort((a, b) => a.precioUSD - b.precioUSD);
+  }
+
+  const grid = document.getElementById("gridProductos");
+  grid.innerHTML = "";
+
+  if (lista.length === 0) {
+    grid.innerHTML = "<p style='grid-column:1/-1; text-align:center; padding:20px; color:#666;'>No se encontraron ofertas con ese filtro.</p>";
+    return;
+  }
+
+  lista.forEach(p => {
+    const bs = (Number(p.precioUSD) * tasa).toFixed(2);
+    const termHTML = generarTermometroHTML(p.vendedorInfo);
+    const remateTag = p.esRemate === "SI" ? "<div class='badge-remate'>REMATE 24H</div>" : "";
+    const prodSeguro = JSON.stringify(p).replace(/'/g, "&#39;");
+
+    grid.innerHTML +=
+      "<div class='card' onclick='abrirProducto(" + prodSeguro + ")'>" +
+        remateTag +
+        "<img src='" + p.foto + "' alt='" + p.titulo + "' loading='lazy'>" +
+        "<div class='card-body'>" +
+          "<div>" +
+            "<div class='precio-usd'>$" + Number(p.precioUSD).toFixed(2) + "</div>" +
+            "<div class='precio-bs'>Bs. " + bs + "</div>" +
+            "<div class='titulo-prod'>" + p.titulo + "</div>" +
+          "</div>" +
+          "<div>" +
+            "<div class='tienda-info'><span>" + p.tienda + "</span><span>" + p.sector + "</span></div>" +
+            termHTML +
+          "</div>" +
+        "</div>" +
+      "</div>";
+  });
+}
+
+function generarTermometroHTML(vend) {
+  const total = (vend.positivas || 0) + (vend.negativas || 0);
+  if (total < 1) {
+    return "<div class='termometro'><div class='t-bar'></div><div class='t-bar'></div><div class='t-bar'></div><div class='t-bar'></div><div class='t-bar'></div></div>";
+  }
+  const pct = (vend.positivas / total) * 100;
+  return (
+    "<div class='termometro'>" +
+      "<div class='t-bar t-rojo " + (pct < 40 ? "on" : "") + "'></div>" +
+      "<div class='t-bar t-naranja " + (pct >= 40 && pct < 60 ? "on" : "") + "'></div>" +
+      "<div class='t-bar t-amarillo " + (pct >= 60 && pct < 80 ? "on" : "") + "'></div>" +
+      "<div class='t-bar t-verde1 " + (pct >= 80 && pct < 95 ? "on" : "") + "'></div>" +
+      "<div class='t-bar t-verde2 " + (pct >= 95 ? "on" : "") + "'></div>" +
+    "</div>"
+  );
+}
+
+function abrirProducto(p) {
+  productoSeleccionado = p;
+  const tasa = Number(appData.config.TASA_DOLAR || 50);
+  document.getElementById("detFoto").src = p.foto;
+  document.getElementById("detTitulo").innerText = p.titulo;
+  document.getElementById("detPrecioUsd").innerText = "$" + Number(p.precioUSD).toFixed(2);
+  document.getElementById("detPrecioBs").innerText = "Bs. " + (Number(p.precioUSD) * tasa).toFixed(2);
+  document.getElementById("detTienda").innerText = p.tienda;
+  document.getElementById("detSector").innerText = p.sector;
+
+  const total = p.vendedorInfo.positivas + p.vendedorInfo.negativas;
+  document.getElementById("detRepTexto").innerText = total === 0
+    ? "Nuevo en la plataforma"
+    : Math.round((p.vendedorInfo.positivas / total) * 100) + "% Positivas (" + total + " ventas)";
+  document.getElementById("detTermometro").innerHTML = generarTermometroHTML(p.vendedorInfo);
+
+  renderizarPreguntas();
+  document.getElementById("modalProducto").style.display = "block";
+}
+
+function cerrarModal() {
+  document.getElementById("modalProducto").style.display = "none";
+}
+
+function renderizarPreguntas() {
+  const cont = document.getElementById("listaPreguntas");
+  const lista = appData.preguntas.filter(q => q.idProducto === productoSeleccionado.id);
+  cont.innerHTML = lista.length === 0 ? "<p style='font-size:12px; color:#888;'>Nadie ha preguntado aún.</p>" : "";
+  lista.forEach(q => {
+    const respHTML = q.respuesta ? "<div style='color:#00A650; margin-top:4px;'>Respuesta: " + q.respuesta + "</div>" : "";
+    cont.innerHTML += "<div class='pregunta-item'><strong>" + q.pregunta + "</strong>" + respHTML + "</div>";
+  });
+}
+
+async function enviarPregunta() {
+  const txt = document.getElementById("inputPregunta").value.trim();
+  if (!txt) return;
+  const data = await enviarPost({
+    accion: "hacerPregunta",
+    idProducto: productoSeleccionado.id,
+    usuario: "Vecino",
+    pregunta: txt
+  });
+  if (data.status === "ok") {
+    alert("Pregunta enviada.");
+    document.getElementById("inputPregunta").value = "";
+    cargarDatos();
+    cerrarModal();
+  } else {
+    alert(data.msg);
+  }
+}
+
+async function iniciarCompra() {
+  const tel = prompt("Ingresa tu número de teléfono para generar tu Código de Compra:");
+  if (!tel || tel.trim().length < 7) return;
+
+  const data = await enviarPost({
+    accion: "iniciarCompra",
+    idProducto: productoSeleccionado.id,
+    idVendedor: productoSeleccionado.idVendedor,
+    telefonoComprador: tel.trim()
+  });
+
+  if (data.status === "ok") {
+    const telVisual = formatearTelefonoVisual(productoSeleccionado.vendedorInfo.whatsapp);
+    const tasa = Number(appData.config.TASA_DOLAR || 50);
+    const montoBs = (Number(productoSeleccionado.precioUSD) * tasa).toFixed(2);
+
+    misCompras.unshift({
+      codigo: data.codigoVenta,
+      producto: productoSeleccionado.titulo,
+      tienda: productoSeleccionado.tienda,
+      sector: productoSeleccionado.sector,
+      whatsapp: telVisual,
+      fecha: new Date().toLocaleDateString("es-VE")
+    });
+    localStorage.setItem("ahorraya_mis_compras", JSON.stringify(misCompras));
+    renderizarMisCompras();
+
+    document.getElementById("fichaCodigo").innerText = data.codigoVenta;
+    document.getElementById("fichaTienda").innerText = productoSeleccionado.tienda;
+    document.getElementById("fichaSector").innerText = productoSeleccionado.sector;
+    
+    const linkTel = document.getElementById("fichaWhatsapp");
+    linkTel.innerText = telVisual;
+    linkTel.href = "tel:" + telVisual;
+
+    document.getElementById("fichaProducto").innerText = productoSeleccionado.titulo;
+    document.getElementById("fichaMonto").innerText = "$" + Number(productoSeleccionado.precioUSD).toFixed(2) + " (Bs. " + montoBs + ")";
+
+    cerrarModal();
+    document.getElementById("modalFichaCompra").style.display = "block";
+  } else {
+    alert(data.msg || "Error al generar la orden.");
+  }
+}
+
+function renderizarMisCompras() {
+  const cont = document.getElementById("listaMisCompras");
+  if (!cont) return;
+  if (misCompras.length === 0) {
+    cont.innerHTML = "<p style='font-size:12px; color:#888;'>Aún no has generado códigos de compra en este dispositivo.</p>";
+    return;
+  }
+  cont.innerHTML = "";
+  misCompras.forEach((c, idx) => {
+    const telLimpio = formatearTelefonoVisual(c.whatsapp);
+    cont.innerHTML +=
+      "<div style='border-bottom:1px solid #EEE; padding:10px 0; display:flex; justify-content:space-between; align-items:center; gap:8px;'>" +
+        "<div style='font-size:12px; line-height:1.4;'>" +
+          "<strong style='color:#00A650; font-size:14px;'>" + c.codigo + "</strong> <small style='color:#888;'>(" + c.fecha + ")</small><br>" +
+          "<strong>" + c.producto + "</strong><br>" +
+          "<span style='color:#666;'>Tienda: " + c.tienda + " (" + c.sector + ")</span><br>" +
+          "<span>📞 <a href='tel:" + telLimpio + "' style='color:#0284C7; font-weight:bold; text-decoration:underline;'>" + telLimpio + "</a></span>" +
+        "</div>" +
+        "<div style='display:flex; flex-direction:column; gap:5px; min-width:105px;'>" +
+          "<button id='btn-copiar-" + idx + "' class='btn btn-sm btn-naranja' onclick=\"usarYCopiarCodigo(" + idx + ", '" + c.codigo + "')\">Copiar Código</button>" +
+          "<button class='btn btn-sm btn-rojo' onclick='eliminarCompraHistorial(" + idx + ")'>Eliminar</button>" +
+        "</div>" +
+      "</div>";
+  });
+}
+
+function usarYCopiarCodigo(idx, codigo) {
+  const inputCalif = document.getElementById("codVentaCalificar");
+  if (inputCalif) inputCalif.value = codigo;
+  const btn = document.getElementById("btn-copiar-" + idx);
+  copiarAlPortapapeles(codigo, btn, "Copiar Código");
+}
+
+function eliminarCompraHistorial(idx) {
+  if (!confirm("¿Seguro que deseas eliminar este código de tu historial?")) return;
+  misCompras.splice(idx, 1);
+  localStorage.setItem("ahorraya_mis_compras", JSON.stringify(misCompras));
+  renderizarMisCompras();
+}
+
+function limpiarTodoHistorial() {
+  if (misCompras.length === 0) return;
+  if (!confirm("¿Deseas borrar TODOS los códigos guardados en tu historial?")) return;
+  misCompras = [];
+  localStorage.setItem("ahorraya_mis_compras", JSON.stringify(misCompras));
+  renderizarMisCompras();
+}
+
+async function reportarProducto() {
+  if (!confirm("¿Deseas reportar esta publicación por contenido indebido o falso?")) return;
+  await enviarPost({ accion: "reportarProducto", idProducto: productoSeleccionado.id });
+  alert("Reporte enviado. Si recibe 3 reportes se ocultará automáticamente.");
+  cerrarModal();
+  cargarDatos();
+}
+
+async function enviarCalificacion(voto) {
+  const cod = document.getElementById("codVentaCalificar").value.trim().toUpperCase();
+  if (!cod) return alert("Escribe el código de venta.");
+  const data = await enviarPost({ accion: "calificarVendedor", codigoVenta: cod, voto: voto });
+  if (data.status === "ok") {
+    alert("¡Gracias! Tu calificación actualizó el termómetro del vendedor.");
+    document.getElementById("codVentaCalificar").value = "";
+    cargarDatos();
+  } else {
+    alert(data.msg);
+  }
+}
+
+function comprimirImagen(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const MAX_WIDTH = 800;
+        const scale = MAX_WIDTH / img.width;
+        canvas.width = MAX_WIDTH;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.75));
+      };
+    };
+  });
+}
+
+function mostrarRegistro() {
+  document.getElementById("authBox").style.display = "none";
+  document.getElementById("registroBox").style.display = "block";
+}
+function cancelarRegistro() {
+  document.getElementById("registroBox").style.display = "none";
+  document.getElementById("authBox").style.display = "block";
+}
+
+async function registrarVendedor() {
+  const nombre = document.getElementById("regNombre").value.trim();
+  const sector = document.getElementById("regSector").value;
+  const whatsappRaw = document.getElementById("regWhatsapp").value.trim();
+  const pin = String(document.getElementById("regPin").value).trim();
+  if (!nombre || !whatsappRaw || !pin) return alert("Completa todos los campos.");
+
+  const whatsappLimpio = normalizarTelefonoDB(whatsappRaw);
+
+  const data = await enviarPost({
+    accion: "registrarVendedor",
+    nombre: nombre,
+    sector: sector,
+    whatsapp: whatsappLimpio,
+    pin: pin
+  });
+  if (data.status === "ok") {
+    sesionActual = {
+      rol: "VENDEDOR",
+      idVendedor: data.idVendedor,
+      nombre: data.nombre,
+      sector: data.sector,
+      whatsapp: data.whatsapp
+    };
+    localStorage.setItem("ahorraya_sesion", JSON.stringify(sesionActual));
+    verificarSesion();
+    actualizarCampanita();
+  } else {
+    alert(data.msg);
+  }
+}
+
+async function iniciarSesion() {
+  const userRaw = document.getElementById("loginUser").value.trim();
+  const pin = String(document.getElementById("loginPin").value).trim();
+  if (!userRaw || !pin) return alert("Escribe usuario y PIN.");
+
+  const whatsappLimpio = normalizarTelefonoDB(userRaw);
+
+  try {
+    let data = await enviarPost({ accion: "login", whatsapp: whatsappLimpio, pin: pin });
+
+    if (data.status !== "ok" && whatsappLimpio !== "ADMIN" && !whatsappLimpio.startsWith("0")) {
+      data = await enviarPost({ accion: "login", whatsapp: "0" + whatsappLimpio, pin: pin });
     }
 
-    async function responderDuda(idPregunta) {
-      const txt = document.getElementById("resp-" + idPregunta).value.trim();
-      if (!txt) return;
-      const data = await enviarPost({ accion: "responderPregunta", idPregunta, respuesta: txt });
-      if (data.status === "ok") {
-        alert("✅ Respuesta publicada.");
-        cargarDatos();
-      } else {
-        alert(data.msg);
+    if (data.status === "ok") {
+      sesionActual = data;
+      if (data.rol === "ADMIN") sesionActual.pinAdmin = pin;
+      localStorage.setItem("ahorraya_sesion", JSON.stringify(sesionActual));
+      document.getElementById("loginPin").value = "";
+      verificarSesion();
+      actualizarCampanita();
+      if (data.rol === "ADMIN") {
+        document.getElementById("overlayMantenimiento").style.display = "none";
       }
+    } else {
+      alert(data.msg || "PIN o usuario incorrecto.");
     }
+  } catch (e) {
+    alert("Error de conexión con Apps Script: " + e.message);
+  }
+}
 
-    async function publicarProducto() {
-      const titulo = document.getElementById("prodTitulo").value.trim();
-      const categoria = document.getElementById("prodCategoria").value;
-      const precioUSD = document.getElementById("prodPrecio").value;
-      const esRemate = document.getElementById("prodRemate").value;
-      const file = document.getElementById("prodFoto").files.item(0);
 
-      if (!titulo || !precioUSD || !file) return alert("Completa título, precio y selecciona una foto.");
-      const btn = document.getElementById("btnPublicar");
-      btn.disabled = true;
-      btn.innerText = "Subiendo foto y publicando...";
+function cerrarSesion() {
+  localStorage.removeItem("ahorraya_sesion");
+  sesionActual = null;
+  document.getElementById("loginPin").value = "";
+  verificarSesion();
+  actualizarCampanita();
+}
 
-      const imagenBase64 = await comprimirImagen(file);
-      const data = await enviarPost({
-        accion: "publicarProducto",
-        idVendedor: sesionActual.idVendedor,
-        nombreTienda: sesionActual.nombre,
-        sector: sesionActual.sector,
-        titulo, categoria, precioUSD, esRemate, imagenBase64
-      });
-      btn.disabled = false;
-      btn.innerText = "Publicar Ahora";
+function verificarSesion() {
+  document.getElementById("authBox").style.display = "block";
+  document.getElementById("registroBox").style.display = "none";
+  document.getElementById("panelVendedor").style.display = "none";
+  document.getElementById("panelMatriz").style.display = "none";
 
-      if (data.status === "ok") {
-        alert(data.estado === "ACTIVO" ? "✅ ¡Producto publicado en vivo!" : "⏳ Enviado a revisión del administrador.");
-        document.getElementById("prodTitulo").value = "";
-        document.getElementById("prodPrecio").value = "";
-        document.getElementById("prodFoto").value = "";
-        cargarDatos();
-      } else {
-        alert(data.msg);
-      }
-    }
+  if (!sesionActual) return;
+  document.getElementById("authBox").style.display = "none";
 
-    async function confirmarEntregaVendedor() {
-      const cod = document.getElementById("codConfirmarVendedor").value.trim().toUpperCase();
-      if (!cod) return;
-      const data = await enviarPost({ accion: "confirmarEntrega", codigoVenta: cod, idVendedor: sesionActual.idVendedor });
-      if (data.status === "ok") {
-        alert("✅ Entrega confirmada. El comprador ya puede calificar tu tienda.");
-        document.getElementById("codConfirmarVendedor").value = "";
-      } else {
-        alert(data.msg);
-      }
-    }
+  if (sesionActual.rol === "VENDEDOR") {
+    document.getElementById("panelVendedor").style.display = "block";
+    document.getElementById("nombreTiendaPanel").innerText = "Tienda: " + sesionActual.nombre;
+    cargarPreguntasVendedor();
+  } else if (sesionActual.rol === "ADMIN") {
+    document.getElementById("panelMatriz").style.display = "block";
+    cargarDatosMatriz();
+  }
+}
 
-    async function cargarDatosMatriz() {
-      document.getElementById("adminTasa").value = appData.config.TASA_DOLAR || "50.00";
-      document.getElementById("adminModo").value = appData.config.MODO_APROBACION || "AUTOMATICO";
-      document.getElementById("adminLinkApk").value = appData.config.LINK_APK || "";
+function cargarPreguntasVendedor() {
+  const cont = document.getElementById("listaPreguntasVendedor");
+  if (!cont) return;
+  const misProds = appData.productos
+    .filter(p => String(p.idVendedor) === String(sesionActual.idVendedor))
+    .map(p => p.id);
+  const pendientes = appData.preguntas.filter(q =>
+    misProds.includes(q.idProducto) && (!q.respuesta || String(q.respuesta).trim() === "")
+  );
 
-      const data = await enviarPost({ accion: "adminObtenerTodo", pinAdmin: sesionActual.pinAdmin });
-      if (data.status === "ok") {
-        const contProd = document.getElementById("listaAdminProductos");
-        contProd.innerHTML = "";
-        data.productos.forEach(p => {
-          const idProd = p.at(0);
-          const tienda = p.at(2);
-          const titulo = p.at(4);
-          const precio = p.at(6);
-          const estado = p.at(9);
-          const reportes = p.at(10);
-          contProd.innerHTML += `
-            <div style="border-bottom:1px solid #EEE; padding:8px 0; display:flex; justify-content:space-between; align-items:center;">
-              <div>
-                <strong>${titulo}</strong> ($${precio}) - <span style="color:#FF5722;">${estado}</span><br>
-                <small>Tienda: ${tienda} | Reportes: ${reportes}</small>
-              </div>
-              <div style="display:flex; gap:4px;">
-                <button class="btn btn-sm btn-verde" onclick="cambiarEstadoProd('${idProd}', 'ACTIVO')">✔</button>
-                <button class="btn btn-sm btn-rojo" onclick="cambiarEstadoProd('${idProd}', 'ELIMINADO')">✖</button>
-              </div>
-            </div>
-          `;
-        });
+  if (pendientes.length === 0) {
+    cont.innerHTML = "<p style='color:#666; font-size:12px;'>No tienes preguntas pendientes por responder.</p>";
+    return;
+  }
 
-        const contVend = document.getElementById("listaAdminVendedores");
-        contVend.innerHTML = "";
-        data.vendedores.forEach(v => {
-          const idVend = v.at(0);
-          const nombre = v.at(1);
-          const sector = v.at(2);
-          const tel = v.at(3);
-          const estado = v.at(5);
+  cont.innerHTML = "";
+  pendientes.forEach(q => {
+    cont.innerHTML +=
+      "<div style='border-bottom:1px solid #EEE; padding:8px 0;'>" +
+        "<strong>" + q.pregunta + "</strong>" +
+        "<div style='display:flex; gap:6px; margin-top:6px;'>" +
+          "<input type='text' id='resp-" + q.id + "' placeholder='Escribe tu respuesta...' style='flex:1; padding:6px; border:1px solid #CCC; border-radius:6px;'>" +
+          "<button class='btn btn-sm btn-naranja' onclick=\"responderDuda('" + q.id + "')\">Responder</button>" +
+        "</div>" +
+      "</div>";
+  });
+}
 
-          const pos = v.at(6);
-          const neg = v.at(7);
-          contVend.innerHTML += `
-            <div style="border-bottom:1px solid #EEE; padding:8px 0; display:flex; justify-content:space-between; align-items:center;">
-              <div>
-                <strong>${nombre}</strong> (${sector}) - <strong>${estado}</strong><br>
-                <small>Tel: ${tel} | +${pos} / -${neg}</small>
-              </div>
-              <div style="display:flex; gap:4px;">
-                <button class="btn btn-sm btn-verde" onclick="cambiarEstadoVend('${idVend}', 'ACTIVO')">Activar</button>
-                <button class="btn btn-sm btn-rojo" onclick="cambiarEstadoVend('${idVend}', 'SUSPENDIDO')">Pausar</button>
-              </div>
-            </div>
-          `;
-        });
-      }
-    }
+async function responderDuda(idPregunta) {
+  const txt = document.getElementById("resp-" + idPregunta).value.trim();
+  if (!txt) return;
+  const data = await enviarPost({ accion: "responderPregunta", idPregunta, respuesta: txt });
+  if (data.status === "ok") {
+    alert("Respuesta publicada.");
+    cargarDatos();
+  } else {
+    alert(data.msg);
+  }
+}
 
-    async function guardarConfigAdmin() {
-      const tasa = document.getElementById("adminTasa").value;
-      const modo = document.getElementById("adminModo").value;
-      const linkApk = document.getElementById("adminLinkApk").value.trim();
-      const logoFile = document.getElementById("adminLogoFile").files.item(0);
+async function publicarProducto() {
+  const titulo = document.getElementById("prodTitulo").value.trim();
+  const categoria = document.getElementById("prodCategoria").value;
+  const precioUSD = document.getElementById("prodPrecio").value;
+  const esRemate = document.getElementById("prodRemate").value;
+  const file = document.getElementById("prodFoto").files.item(0);
 
-      let logoBase64 = null;
-      if (logoFile) {
-        logoBase64 = await comprimirImagen(logoFile);
-      }
+  if (!titulo || !precioUSD || !file) return alert("Completa título, precio y selecciona una foto.");
+  const btn = document.getElementById("btnPublicar");
+  btn.disabled = true;
+  btn.innerText = "Subiendo foto y publicando...";
 
-      const data = await enviarPost({
-        accion: "adminActualizarConfig",
-        pinAdmin: sesionActual.pinAdmin,
-        tasa, modo, linkApk, logoBase64
-      });
-      if (data.status === "ok") {
-        alert("✅ Configuración y Logo actualizados en la Hoja de Cálculo.");
-        cargarDatos();
-      } else {
-        alert("Error: " + data.msg);
-      }
-    }
+  const imagenBase64 = await comprimirImagen(file);
+  const data = await enviarPost({
+    accion: "publicarProducto",
+    idVendedor: sesionActual.idVendedor,
+    nombreTienda: sesionActual.nombre,
+    sector: sesionActual.sector,
+    titulo, categoria, precioUSD, esRemate, imagenBase64
+  });
+  btn.disabled = false;
+  btn.innerText = "Publicar Ahora";
 
-    async function cambiarEstadoProd(idProducto, nuevoEstado) {
-      await enviarPost({ accion: "adminCambiarEstadoProducto", pinAdmin: sesionActual.pinAdmin, idProducto, nuevoEstado });
-      cargarDatosMatriz();
-      cargarDatos();
-    }
+  if (data.status === "ok") {
+    alert(data.estado === "ACTIVO" ? "Producto publicado en vivo." : "Enviado a revisión del administrador.");
+    document.getElementById("prodTitulo").value = "";
+    document.getElementById("prodPrecio").value = "";
+    document.getElementById("prodFoto").value = "";
+    cargarDatos();
+  } else {
+    alert(data.msg);
+  }
+}
 
-    async function cambiarEstadoVend(idVendedor, nuevoEstado) {
-      await enviarPost({ accion: "adminCambiarEstadoVendedor", pinAdmin: sesionActual.pinAdmin, idVendedor, nuevoEstado });
-      cargarDatosMatriz();
-      cargarDatos();
-    }
+async function confirmarEntregaVendedor() {
+  const cod = document.getElementById("codConfirmarVendedor").value.trim().toUpperCase();
+  if (!cod) return;
+  const data = await enviarPost({ accion: "confirmarEntrega", codigoVenta: cod, idVendedor: sesionActual.idVendedor });
+  if (data.status === "ok") {
+    alert("Entrega confirmada. El comprador ya puede calificar tu tienda.");
+    document.getElementById("codConfirmarVendedor").value = "";
+  } else {
+    alert(data.msg);
+  }
+}
+
+async function cargarDatosMatriz() {
+  document.getElementById("adminTasa").value = appData.config.TASA_DOLAR || "50.00";
+  document.getElementById("adminModo").value = appData.config.MODO_APROBACION || "AUTOMATICO";
+  document.getElementById("adminLinkApk").value = appData.config.LINK_APK || "";
+  document.getElementById("adminMantenimiento").checked = String(appData.config.MODO_MANTENIMIENTO || "OFF").toUpperCase() === "ON";
+
+  const data = await enviarPost({ accion: "adminObtenerTodo", pinAdmin: sesionActual.pinAdmin });
+  if (data.status === "ok") {
+    const contProd = document.getElementById("listaAdminProductos");
+    contProd.innerHTML = "";
+    data.productos.forEach(p => {
+      const idProd = p.at(0);
+      const tienda = p.at(2);
+      const titulo = p.at(4);
+      const precio = p.at(6);
+      const estado = p.at(9);
+      const reportes = p.at(10);
+      contProd.innerHTML +=
+        "<div style='border-bottom:1px solid #EEE; padding:8px 0; display:flex; justify-content:space-between; align-items:center;'>" +
+          "<div>" +
+            "<strong>" + titulo + "</strong> ($" + precio + ") - <span style='color:#FF5722;'>" + estado + "</span><br>" +
+            "<small>Tienda: " + tienda + " | Reportes: " + reportes + "</small>" +
+          "</div>" +
+          "<div style='display:flex; gap:4px;'>" +
+            "<button class='btn btn-sm btn-verde' onclick=\"cambiarEstadoProd('" + idProd + "', 'ACTIVO')\">✔</button>" +
+            "<button class='btn btn-sm btn-rojo' onclick=\"cambiarEstadoProd('" + idProd + "', 'ELIMINADO')\">✖</button>" +
+          "</div>" +
+        "</div>";
+    });
+
+    const contVend = document.getElementById("listaAdminVendedores");
+    contVend.innerHTML = "";
+    data.vendedores.forEach(v => {
+      const idVend = v.at(0);
+      const nombre = v.at(1);
+      const sector = v.at(2);
+      const tel = v.at(3);
+      const estado = v.at(5);
+      const pos = v.at(6);
+      const neg = v.at(7);
+      contVend.innerHTML +=
+        "<div style='border-bottom:1px solid #EEE; padding:8px 0; display:flex; justify-content:space-between; align-items:center;'>" +
+          "<div>" +
+            "<strong>" + nombre + "</strong> (" + sector + ") - <strong>" + estado + "</strong><br>" +
+            "<small>Tel: " + tel + " | +" + pos + " / -" + neg + "</small>" +
+          "</div>" +
+          "<div style='display:flex; gap:4px;'>" +
+            "<button class='btn btn-sm btn-verde' onclick=\"cambiarEstadoVend('" + idVend + "', 'ACTIVO')\">Activar</button>" +
+            "<button class='btn btn-sm btn-rojo' onclick=\"cambiarEstadoVend('" + idVend + "', 'SUSPENDIDO')\">Pausar</button>" +
+          "</div>" +
+        "</div>";
+    });
+  }
+}
+
+async function guardarConfigAdmin() {
+  const tasa = document.getElementById("adminTasa").value;
+  const modo = document.getElementById("adminModo").value;
+  const linkApk = document.getElementById("adminLinkApk").value.trim();
+  const mantenimiento = document.getElementById("adminMantenimiento").checked ? "ON" : "OFF";
+  const logoFile = document.getElementById("adminLogoFile").files.item(0);
+
+  let logoBase64 = null;
+  if (logoFile) {
+    logoBase64 = await comprimirImagen(logoFile);
+  }
+
+  const data = await enviarPost({
+    accion: "adminActualizarConfig",
+    pinAdmin: sesionActual.pinAdmin,
+    tasa, modo, linkApk, mantenimiento, logoBase64
+  });
+  if (data.status === "ok") {
+    alert("Configuración y Logo actualizados en la Hoja de Cálculo.");
+    cargarDatos();
+  } else {
+    alert("Error: " + data.msg);
+  }
+}
+
+async function cambiarEstadoProd(idProducto, nuevoEstado) {
+  await enviarPost({ accion: "adminCambiarEstadoProducto", pinAdmin: sesionActual.pinAdmin, idProducto, nuevoEstado });
+  cargarDatosMatriz();
+  cargarDatos();
+}
+
+async function cambiarEstadoVend(idVendedor, nuevoEstado) {
+  await enviarPost({ accion: "adminCambiarEstadoVendedor", pinAdmin: sesionActual.pinAdmin, idVendedor, nuevoEstado });
+  cargarDatosMatriz();
+  cargarDatos();
+}
+
+
+ 
   </script>
 </body>
 </html>
+
+
+    
+
+
